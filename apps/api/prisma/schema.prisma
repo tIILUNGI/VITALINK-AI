@@ -1,0 +1,342 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum RoleName {
+  ADMIN
+  OPERATOR
+  INSTITUTION
+  COMMUNITY
+  VIEWER
+}
+
+enum SubmissionStatus {
+  RECEIVED
+  ANALYZING
+  NEEDS_VERIFICATION
+  PENDING_APPROVAL
+  APPROVED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+  CLOSED
+}
+
+enum SubmissionType {
+  TEXT
+  VOICE
+  IMAGE
+  DOCUMENT
+  LOCATION
+  NEWS
+  WEATHER
+  REPORT
+  MIXED
+}
+
+enum Provenance {
+  REPORTED
+  AI_INFERRED
+  VERIFIED
+  HUMAN_CONFIRMED
+}
+
+enum TwinType {
+  INCIDENT
+  COMMUNITY
+  RESOURCE
+  BENEFICIARY
+}
+
+enum TwinStatus {
+  ACTIVE
+  MONITORING
+  RESOLVED
+  ARCHIVED
+}
+
+enum IncidentType {
+  MEDICAL_EMERGENCY
+  FLOOD
+  FIRE
+  INFRASTRUCTURE
+  SOCIAL_ASSISTANCE
+  OTHER
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ActionStatus {
+  PROPOSED
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id             String        @id @default(uuid())
+  email          String        @unique
+  name           String
+  passwordHash   String
+  avatarUrl      String?
+  role           RoleName      @default(VIEWER)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  submissions    Submission[]
+  approvals      Approval[]
+  verifications  Verification[]
+  auditLogs      AuditLog[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  type      String
+  area      String?
+  users     User[]
+  actions   Action[] @relation("AssignedOrg")
+  createdAt DateTime @default(now())
+}
+
+model Submission {
+  id          String           @id @default(uuid())
+  type        SubmissionType
+  title       String?
+  content     String?
+  source      String?
+  status      SubmissionStatus @default(RECEIVED)
+  latitude    Float?
+  longitude   Float?
+  locationLabel String?
+  metadata    Json?
+  aiResult    Json?
+  createdById String?
+  createdBy   User?            @relation(fields: [createdById], references: [id])
+  mediaAssets MediaAsset[]
+  evidences   Evidence[]
+  incidentId  String?
+  incident    Incident?        @relation(fields: [incidentId], references: [id])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model MediaAsset {
+  id           String     @id @default(uuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  kind         String
+  filename     String
+  mimeType     String
+  size         Int
+  path         String
+  extractedText String?
+  metadata     Json?
+  createdAt    DateTime   @default(now())
+}
+
+model Evidence {
+  id           String      @id @default(uuid())
+  submissionId String?
+  submission   Submission? @relation(fields: [submissionId], references: [id])
+  twinId       String?
+  twin         DigitalTwin? @relation(fields: [twinId], references: [id])
+  incidentId   String?
+  incident     Incident?   @relation(fields: [incidentId], references: [id])
+  kind         String
+  source       String
+  summary      String
+  provenance   Provenance  @default(REPORTED)
+  confidence   Float?
+  uri          String?
+  metadata     Json?
+  createdAt    DateTime    @default(now())
+}
+
+model Incident {
+  id          String        @id @default(uuid())
+  type        IncidentType
+  title       String
+  description String
+  status      SubmissionStatus @default(RECEIVED)
+  severity    Severity      @default(MEDIUM)
+  latitude    Float?
+  longitude   Float?
+  locationLabel String?
+  reportedAt  DateTime      @default(now())
+  resolvedAt  DateTime?
+  twin        DigitalTwin?
+  submissions Submission[]
+  evidences   Evidence[]
+  assessments Assessment[]
+  actions     Action[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model DigitalTwin {
+  id          String         @id @default(uuid())
+  type        TwinType
+  name        String
+  description String?
+  status      TwinStatus     @default(ACTIVE)
+  severity    Severity       @default(MEDIUM)
+  latitude    Float?
+  longitude   Float?
+  locationLabel String?
+  currentState Json?
+  incidentId  String?        @unique
+  incident    Incident?      @relation(fields: [incidentId], references: [id])
+  events      TwinEvent[]
+  evidences   Evidence[]
+  assessments Assessment[]
+  actions     Action[]
+  outgoingRelations TwinRelationship[] @relation("FromTwin")
+  incomingRelations TwinRelationship[] @relation("ToTwin")
+  verifications Verification[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model TwinEvent {
+  id        String      @id @default(uuid())
+  twinId    String
+  twin      DigitalTwin @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  eventType String
+  title     String
+  details   Json?
+  provenance Provenance @default(REPORTED)
+  createdAt DateTime    @default(now())
+}
+
+model TwinRelationship {
+  id         String      @id @default(uuid())
+  fromTwinId String
+  toTwinId   String
+  fromTwin   DigitalTwin @relation("FromTwin", fields: [fromTwinId], references: [id], onDelete: Cascade)
+  toTwin     DigitalTwin @relation("ToTwin", fields: [toTwinId], references: [id], onDelete: Cascade)
+  relationType String
+  metadata   Json?
+  createdAt  DateTime    @default(now())
+}
+
+model Verification {
+  id         String      @id @default(uuid())
+  twinId     String
+  twin       DigitalTwin @relation(fields: [twinId], references: [id], onDelete: Cascade)
+  evidenceId String?
+  status     Provenance
+  notes      String?
+  verifiedById String?
+  verifiedBy User?       @relation(fields: [verifiedById], references: [id])
+  createdAt  DateTime    @default(now())
+}
+
+model Assessment {
+  id            String      @id @default(uuid())
+  incidentId    String?
+  incident      Incident?   @relation(fields: [incidentId], references: [id])
+  twinId        String?
+  twin          DigitalTwin? @relation(fields: [twinId], references: [id])
+  severity      Severity
+  urgencyScore  Int
+  impactScore   Int
+  confidence    Float
+  rationale     String
+  missingInformation Json?
+  contradictions Json?
+  recommendations Json?
+  createdAt     DateTime    @default(now())
+}
+
+model Action {
+  id             String       @id @default(uuid())
+  twinId         String?
+  twin           DigitalTwin? @relation(fields: [twinId], references: [id])
+  incidentId     String?
+  incident       Incident?    @relation(fields: [incidentId], references: [id])
+  title          String
+  description    String
+  priority       Severity     @default(MEDIUM)
+  status         ActionStatus @default(PENDING_APPROVAL)
+  targetOrganizationType String?
+  assignedOrgId  String?
+  assignedOrg    Organization? @relation("AssignedOrg", fields: [assignedOrgId], references: [id])
+  requiresHumanApproval Boolean @default(true)
+  rationale      String?
+  result         String?
+  approvals      Approval[]
+  assignments    Assignment[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Approval {
+  id         String   @id @default(uuid())
+  actionId   String
+  action     Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  approvedById String?
+  approvedBy User?    @relation(fields: [approvedById], references: [id])
+  status     String
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+model Assignment {
+  id        String   @id @default(uuid())
+  actionId  String
+  action    Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  assignee  String
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  type      String
+  title     String
+  message   String
+  targetRole RoleName?
+  read      Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  category  String   @default("general")
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

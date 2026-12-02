@@ -1,0 +1,12 @@
+FROM node:20-alpine AS base
+WORKDIR /app
+COPY package.json package-lock.json* ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared-types/package.json packages/shared-types/package.json
+COPY packages/validation/package.json packages/validation/package.json
+RUN npm install
+COPY . .
+RUN npm run build -w packages/shared-types && npm run build -w packages/validation && npm run prisma:generate -w apps/api && npm run build -w apps/api
+EXPOSE 4000
+CMD ["sh", "-c", "npm run prisma:push -w apps/api && npm run seed -w apps/api && npm run start -w apps/api"]
