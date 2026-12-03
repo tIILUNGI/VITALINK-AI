@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("operator@vitalink.ai");
   const [password, setPassword] = useState("demo1234");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
   const setAuth = useAuthStore(s => s.setAuth);
   const navigate = useNavigate();
@@ -18,12 +19,19 @@ export default function LoginPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setInfo("");
     try {
       const res = await post<{ token: string; user: any }>("/auth/login", { email, password });
       setAuth(res.token, res.user);
       navigate("/app");
     } catch (err: any) { setError(err.message); } finally { setLoading(false); }
+  }
+
+  function autofillDemo() {
+    setEmail("operator@vitalink.ai");
+    setPassword("demo1234");
+    setError("");
+    setInfo("");
   }
 
   const words = t("login.title").split(" ");
@@ -91,18 +99,24 @@ export default function LoginPage() {
 
               <form onSubmit={submit} className="mt-7 space-y-4">
                 <div><label className="vl-label">{t("login.email")}</label><input type="email" autoComplete="email" className="vl-input" value={email} onChange={e => setEmail(e.target.value)} /></div>
-                <div><label className="vl-label">{t("login.password")}</label><input type="password" autoComplete="current-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} /></div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="vl-label !mb-0">{t("login.password")}</label>
+                    <button type="button" onClick={() => { setInfo(t("login.contactAdmin")); setError(""); }} className="text-[11px] text-[#1d6bff] hover:underline">{t("login.forgot")}</button>
+                  </div>
+                  <input type="password" autoComplete="current-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} />
+                </div>
                 {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{error}</div>}
+                {info && <div className="rounded-xl border border-[#1d6bff]/20 bg-[#1d6bff]/[0.06] px-3 py-2 text-[12px] text-[#111318]/70">{info}</div>}
                 <button disabled={loading} className="vl-btn-primary w-full">{loading ? t("login.loading") : t("login.submit")}</button>
               </form>
 
-              <div className="mt-6 rounded-xl border border-[#111318]/10 bg-white p-4">
-                <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#111318]/40">{t("login.demo")}</div>
-                <div className="mt-2.5 space-y-1.5 font-mono text-[11px] text-[#111318]/60">
-                  <div>admin@vitalink.ai / demo1234</div>
-                  <div>operator@vitalink.ai / demo1234</div>
-                  <div>institution@vitalink.ai / demo1234</div>
-                </div>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button" onClick={() => { setInfo(t("login.contactAdmin")); setError(""); }} className="text-[12px] text-[#111318]/50 hover:text-[#111318] transition text-left">{t("login.create")}</button>
+                <button type="button" onClick={autofillDemo} className="inline-flex items-center gap-2 self-start rounded-full border border-[#111318]/12 bg-white px-3.5 py-1.5 text-[11px] font-medium text-[#111318]/55 hover:text-[#111318] hover:border-[#111318]/25 transition">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1d6bff]"></span>
+                  {t("login.autofill")}
+                </button>
               </div>
             </div>
           </div>
