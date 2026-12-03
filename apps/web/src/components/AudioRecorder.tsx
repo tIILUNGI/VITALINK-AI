@@ -51,15 +51,15 @@ export default function AudioRecorder({ onAudio, label }: Props) {
       {label && <label className="vl-label">{label}</label>}
       <div className="flex flex-wrap gap-2">
         {!recording ? (
-          <button type="button" onClick={start} className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-red-50 text-red-700 border border-red-200 text-sm hover:bg-red-100"><Mic size={16}/> {t("audio.record")}</button>
+          <button type="button" onClick={start} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-50 text-red-700 border border-red-200 text-[12px] font-medium hover:bg-red-100 transition"><Mic size={16}/> {t("audio.record")}</button>
         ) : (
-          <button type="button" onClick={stop} className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-red-600 text-white text-sm hover:bg-red-700"><Square size={16}/> {t("audio.stop")}</button>
+          <button type="button" onClick={stop} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-red-600 text-white text-[12px] font-medium hover:bg-red-700 transition"><Square size={16}/> {t("audio.stop")}</button>
         )}
-        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-700 text-sm hover:bg-slate-50 cursor-pointer">
+        <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#111318]/15 text-[#111318]/70 text-[12px] font-medium hover:bg-[#f7f6f1] cursor-pointer transition">
           <Upload size={16}/> {t("audio.upload")}
           <input type="file" accept="audio/*" className="hidden" onChange={onFile} />
         </label>
-        {audioUrl && <button type="button" onClick={clear} className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-700 text-sm hover:bg-slate-50"><Trash2 size={16}/> {t("audio.remove")}</button>}
+        {audioUrl && <button type="button" onClick={clear} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#111318]/15 text-[#111318]/70 text-[12px] font-medium hover:bg-[#f7f6f1] transition"><Trash2 size={16}/> {t("audio.remove")}</button>}
       </div>
       {recording && <div className="text-sm text-red-600 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"/> {t("audio.recording")}</div>}
       {error && <div className="text-sm text-red-600">{error}</div>}

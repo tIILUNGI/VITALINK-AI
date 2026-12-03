@@ -38,7 +38,7 @@ export default function SettingsPage() {
   });
 
   function update(key: string, value: any) { setLocal(prev => prev.map(s => s.key === key ? { ...s, value } : s)); }
-  if (isLoading) return <div className="text-slate-500">{t("common.loading")}</div>;
+  if (isLoading) return <div className="text-[#111318]/45">{t("common.loading")}</div>;
 
   const cats = Array.from(new Set(local.map(s => s.category)));
   const label = (k: string) => k.split(".").slice(1).join(" ").replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase()).trim();
@@ -47,7 +47,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-5xl">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[#0b2a4a]">{t("nav.settings")}</h1>
+        <h1 className="mt-3 vl-app-title">{t("nav.settings")}</h1>
         <button onClick={() => mut.mutate(local)} disabled={mut.isPending} className="vl-btn-primary"><Save size={16} className="mr-2" />{mut.isPending ? "..." : t("common.save")}</button>
       </div>
 
@@ -60,22 +60,22 @@ export default function SettingsPage() {
           return (
             <div key={cat} className="vl-card">
               <div className="vl-card-header flex items-center gap-3">
-                <div className="w-8 h-8 rounded-md bg-slate-100 text-[#0b2a4a] flex items-center justify-center"><Icon size={16}/></div>
+                <div className="w-9 h-9 rounded-xl bg-[#1d6bff]/10 text-[#1d6bff] flex items-center justify-center"><Icon size={16}/></div>
                 <div>
-                  <h2 className="font-semibold text-[#0b2a4a] capitalize">{cat}</h2>
-                  <div className="text-xs text-slate-500">{items.length} {lang === "pt" ? "definições" : "settings"}</div>
+                  <h2 className="font-semibold text-[#111318] capitalize">{cat}</h2>
+                  <div className="text-xs text-[#111318]/45">{items.length} {lang === "pt" ? "definições" : "settings"}</div>
                 </div>
               </div>
               <div className="divide-y divide-slate-100">
                 {items.map(s => (
                   <div key={s.key} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-900">{label(s.key)}</div>
-                      {desc(s.key) && <div className="text-xs text-slate-500 mt-0.5">{desc(s.key)}</div>}
+                      <div className="text-sm font-medium text-[#111318]">{label(s.key)}</div>
+                      {desc(s.key) && <div className="text-xs text-[#111318]/45 mt-0.5">{desc(s.key)}</div>}
                     </div>
                     <div className="shrink-0">
                       {typeof s.value === "boolean" ? (
-                        <button onClick={() => update(s.key, !s.value)} className={`w-11 h-6 rounded-full transition relative ${s.value ? "bg-[#0b2a4a]" : "bg-slate-300"}`}>
+                        <button onClick={() => update(s.key, !s.value)} className={`w-11 h-6 rounded-full transition relative ${s.value ? "bg-[#1d6bff]" : "bg-[#111318]/15"}`}>
                           <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition ${s.value ? "left-[22px]" : "left-0.5"}`} />
                         </button>
                       ) : typeof s.value === "number" ? (

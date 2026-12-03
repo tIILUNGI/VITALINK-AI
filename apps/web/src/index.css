@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #f3f6fb; color: #0f172a; }
-.leaflet-container { height: 100%; width: 100%; border-radius: 0.5rem; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #f4f2ec; color: #111318; }
+.leaflet-container { height: 100%; width: 100%; border-radius: 0.75rem; }
 
 @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
@@ -21,14 +21,62 @@ html { scroll-behavior: smooth; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 @layer components {
-  .vl-card { @apply bg-white border border-slate-200 rounded-lg shadow-sm; }
-  .vl-card-header { @apply px-5 py-4 border-b border-slate-200; }
-  .vl-kpi { @apply bg-white border border-slate-200 rounded-lg p-4 shadow-sm; }
-  .vl-label { @apply block text-sm font-medium text-slate-700 mb-1; }
-  .vl-input { @apply w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600; }
-  .vl-btn-primary { @apply inline-flex items-center justify-center px-4 py-2 rounded-md bg-[#0b2a4a] text-white font-medium hover:bg-[#123a63] disabled:opacity-50 transition; }
-  .vl-btn-secondary { @apply inline-flex items-center justify-center px-4 py-2 rounded-md bg-white border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition; }
+  .vl-card {
+    @apply rounded-2xl border bg-white;
+    border-color: rgba(17, 19, 24, 0.1);
+    box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 18px 40px -32px rgba(17, 19, 24, 0.45);
+  }
+  .vl-card-header {
+    @apply px-5 py-4;
+    border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+  }
+  .vl-kpi {
+    @apply rounded-2xl border bg-white p-5;
+    border-color: rgba(17, 19, 24, 0.1);
+    box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 18px 40px -32px rgba(17, 19, 24, 0.45);
+  }
+  .vl-label { @apply mb-1.5 block text-[13px] font-medium; color: rgba(17, 19, 24, 0.66); }
+  .vl-input {
+    @apply w-full rounded-xl bg-white px-3.5 py-2.5 text-[14px] outline-none transition;
+    border: 1px solid rgba(17, 19, 24, 0.16);
+    color: #111318;
+  }
+  .vl-input::placeholder { color: rgba(17, 19, 24, 0.35); }
+  .vl-input:focus { border-color: #1d6bff; box-shadow: 0 0 0 3px rgba(29, 107, 255, 0.13); }
+  .vl-btn-primary {
+    @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-medium text-white transition disabled:opacity-50;
+    background: #1d6bff;
+    box-shadow: 0 10px 24px -14px rgba(29, 107, 255, 0.8);
+  }
+  .vl-btn-primary:hover { background: #0f5ce0; }
+  .vl-btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-[13px] font-medium transition;
+    border: 1px solid rgba(17, 19, 24, 0.15);
+    color: #111318;
+  }
+  .vl-btn-secondary:hover { background: #f4f2ec; }
   .vl-table { @apply w-full text-sm; }
-  .vl-th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200; }
-  .vl-td { @apply px-4 py-3 border-b border-slate-100 text-slate-700; }
+  .vl-th {
+    @apply px-5 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.16em];
+    color: rgba(17, 19, 24, 0.42);
+    background: #f7f6f1;
+    border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+  }
+  .vl-td {
+    @apply px-5 py-3.5 align-middle;
+    border-bottom: 1px solid rgba(17, 19, 24, 0.06);
+    color: rgba(17, 19, 24, 0.72);
+  }
+  .vl-kicker {
+    @apply flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.22em];
+    color: rgba(17, 19, 24, 0.42);
+  }
+  .vl-kicker::before { content: ""; width: 22px; height: 1px; background: #1d6bff; }
+  .vl-kicker-dark { color: rgba(255, 255, 255, 0.42); }
+  .vl-app-title { @apply text-[28px] font-semibold tracking-[-0.035em]; color: #111318; }
+  .vl-serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
+  .vl-surface-dark {
+    background: #05070d;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
 }

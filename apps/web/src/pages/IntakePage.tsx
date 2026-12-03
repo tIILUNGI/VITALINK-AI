@@ -51,15 +51,15 @@ export default function IntakePage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="text-xs uppercase tracking-[0.2em] text-blue-700 font-semibold mb-1">{t("intake.kicker")}</div>
-        <h1 className="text-2xl font-bold text-[#0b2a4a]">{t("intake.title")}</h1>
-        <p className="text-slate-500 text-sm mt-1">{t("intake.desc")}</p>
+        <div className="vl-kicker">{t("intake.kicker")}</div>
+        <h1 className="mt-3 vl-app-title">{t("intake.title")}</h1>
+        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#111318]/50">{t("intake.desc")}</p>
       </div>
 
       <div className="vl-card p-4 flex flex-wrap gap-2 items-center">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-2">{t("intake.demo")}</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#111318]/45 mr-2">{t("intake.demo")}</span>
         <button onClick={() => loadScenario("medical")} className="px-3 py-1.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-sm hover:bg-red-100">{t("intake.medical")}</button>
-        <button onClick={() => loadScenario("flood")} className="px-3 py-1.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 text-sm hover:bg-blue-100">{t("intake.flood")}</button>
+        <button onClick={() => loadScenario("flood")} className="px-3 py-1.5 rounded-md bg-blue-50 text-[#1d6bff] border border-blue-200 text-sm hover:bg-blue-100">{t("intake.flood")}</button>
         <button onClick={() => loadScenario("social")} className="px-3 py-1.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-sm hover:bg-amber-100">{t("intake.social")}</button>
       </div>
 
@@ -71,10 +71,10 @@ export default function IntakePage() {
               <div><label className="vl-label">{t("intake.titleField")}</label><input className="vl-input" value={title} onChange={e => setTitle(e.target.value)} /></div>
             </div>
 
-            {showAudio && <div className="p-4 bg-slate-50 border border-slate-200 rounded-md"><AudioRecorder label="Áudio / Audio" onAudio={setAudioFile} /></div>}
+            {showAudio && <div className="p-4 bg-[#f7f6f1] border border-[#111318]/10 rounded-md"><AudioRecorder label="Áudio / Audio" onAudio={setAudioFile} /></div>}
             {showImage && <div><label className="vl-label">Imagem / Image</label><input type="file" accept="image/*" multiple className="w-full text-sm" onChange={e => setFiles(Array.from(e.target.files||[]))} />{files.length>0 && <div className="mt-2 grid grid-cols-3 gap-2">{files.map((f,i)=>f.type.startsWith("image/")?<img key={i} src={URL.createObjectURL(f)} alt="" className="h-24 w-full object-cover rounded border"/>:null)}</div>}</div>}
             {showDoc && <div><label className="vl-label">Documento / Document</label><input type="file" accept=".pdf,.doc,.docx,.txt,image/*" multiple className="w-full text-sm" onChange={e => setFiles(Array.from(e.target.files||[]))} /></div>}
-            {!showAudio && !showImage && !showDoc && !showMapPrimary && <div><label className="vl-label">{t("intake.attach")}</label><input type="file" multiple className="w-full text-sm text-slate-600" onChange={e => setFiles(Array.from(e.target.files||[]))} /></div>}
+            {!showAudio && !showImage && !showDoc && !showMapPrimary && <div><label className="vl-label">{t("intake.attach")}</label><input type="file" multiple className="w-full text-sm text-[#111318]/60" onChange={e => setFiles(Array.from(e.target.files||[]))} /></div>}
 
             <div><label className="vl-label">{t("intake.content")}</label><textarea className="vl-input min-h-[140px]" value={content} onChange={e => setContent(e.target.value)} placeholder={t("intake.content.ph")} /></div>
 
@@ -90,9 +90,9 @@ export default function IntakePage() {
         </div>
 
         <div className="vl-card p-5 space-y-4 h-fit">
-          <div className="font-semibold text-[#0b2a4a]">Resumo / Summary</div>
-          <div className="text-sm text-slate-600 space-y-1"><div>Tipo: {type}</div><div>Anexos: {files.length + (audioFile?1:0)}</div><div>Local: {lat&&lng?`${lat}, ${lng}`:"—"}</div></div>
-          {error && <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</div>}
+          <div className="font-semibold text-[#111318]">Resumo / Summary</div>
+          <div className="text-sm text-[#111318]/60 space-y-1"><div>Tipo: {type}</div><div>Anexos: {files.length + (audioFile?1:0)}</div><div>Local: {lat&&lng?`${lat}, ${lng}`:"N/D"}</div></div>
+          {error && <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-xl px-3 py-2">{error}</div>}
           <button disabled={loading} className="vl-btn-primary w-full"><Send size={16} className="mr-2" />{loading ? t("intake.processing") : t("intake.submit")}</button>
           {result && (
             <div className="text-sm bg-emerald-50 border border-emerald-200 rounded-md p-3 text-emerald-900">

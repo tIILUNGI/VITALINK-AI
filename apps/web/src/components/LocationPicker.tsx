@@ -27,7 +27,7 @@ export default function LocationPicker({ lat, lng, label, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="h-64 rounded-md overflow-hidden border border-slate-200">
+      <div className="h-64 rounded-xl overflow-hidden border border-[#111318]/10">
         <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }}>
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
           <ClickHandler onPick={pick} />
@@ -39,7 +39,7 @@ export default function LocationPicker({ lat, lng, label, onChange }: Props) {
         <div><label className="vl-label">{t("intake.lng")}</label><input className="vl-input" value={lng || ""} onChange={e => onChange({ lat: lat || "", lng: e.target.value, label: localLabel })} /></div>
       </div>
       <div><label className="vl-label">{t("location.label")}</label><input className="vl-input" value={localLabel} onChange={e => { setLocalLabel(e.target.value); onChange({ lat: lat || "", lng: lng || "", label: e.target.value }); }} /></div>
-      <p className="text-xs text-slate-500">{t("location.pick")}</p>
+      <p className="text-xs text-[#111318]/45">{t("location.pick")}</p>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { AlertTriangle, Clock, CheckCircle2, Activity, ArrowRight, Filter } from
 import { Link } from "react-router-dom";
 
 const SEV_COLORS: Record<string, string> = { CRITICAL: "#dc2626", HIGH: "#d97706", MEDIUM: "#2563eb", LOW: "#059669", INFO: "#64748b" };
-const FALLBACK = ["#0b2a4a", "#1d4ed8", "#d97706", "#dc2626", "#059669", "#64748b"];
+const FALLBACK = ["#111318", "#1d6bff", "#5ea2ff", "#d97706", "#dc2626", "#059669"];
 
 function dayKey(d: string | Date) { const dt = new Date(d); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`; }
 
@@ -61,48 +61,55 @@ export default function DashboardPage() {
     { l: t("dash.resolved"), v: dash?.resolved ?? 0, icon: CheckCircle2 },
   ];
 
-  const tooltipStyle = { borderRadius: 8, border: "1px solid #e2e8f0", boxShadow: "0 4px 12px rgba(15,23,42,.06)", fontSize: 12 };
+  const tooltipStyle = { borderRadius: 12, border: "1px solid rgba(17,19,24,0.12)", boxShadow: "0 12px 30px -12px rgba(17,19,24,.25)", fontSize: 12 };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-        <h1 className="text-2xl font-bold text-[#0b2a4a]">{t("dash.title")}</h1>
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+        <div>
+          <div className="vl-kicker">{t("dash.kicker")}</div>
+          <h1 className="mt-3 vl-app-title">{t("dash.title")}</h1>
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[#111318]/50">{t("dash.desc")}</p>
+        </div>
         <div className="flex items-center gap-2">
-          <Filter size={14} className="text-slate-500"/>
+          <Filter size={14} className="text-[#111318]/35"/>
           {(["7d","30d","all"] as const).map(r => (
-            <button key={r} onClick={()=>setRange(r)} className={`px-3 py-1.5 rounded-md text-sm border ${range===r?"bg-[#0b2a4a] text-white border-[#0b2a4a]":"bg-white text-slate-600 border-slate-300 hover:bg-slate-50"}`}>{r.toUpperCase()}</button>
+            <button key={r} onClick={()=>setRange(r)} className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition ${range===r?"border-[#05070d] bg-[#05070d] text-white":"border-[#111318]/15 bg-white text-[#111318]/55 hover:bg-[#f7f6f1] hover:text-[#111318]"}`}>{r.toUpperCase()}</button>
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map(k => (
-          <div key={k.l} className="bg-white border border-slate-200 rounded-lg p-4">
-            <div className="flex items-center justify-between mb-2"><span className="text-xs sm:text-sm text-slate-500 truncate pr-2">{k.l}</span><k.icon size={16} className="text-[#0b2a4a] shrink-0"/></div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#0b2a4a]">{k.v}</div>
+          <div key={k.l} className="vl-kpi">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111318]/40">{k.l}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1d6bff]/10 text-[#1d6bff]"><k.icon size={15} /></span>
+            </div>
+            <div className="mt-4 text-[30px] font-semibold leading-none tracking-[-0.04em] text-[#111318]">{k.v}</div>
           </div>
         ))}
       </div>
 
       <div className="grid xl:grid-cols-3 gap-6">
         <div className="vl-card xl:col-span-2">
-          <div className="vl-card-header flex items-center justify-between"><h2 className="font-semibold text-[#0b2a4a]">{t("dash.chart.trend")}</h2><span className="text-xs text-slate-500">{filteredSubs.length}</span></div>
+          <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("dash.chart.trend")}</h2><span className="text-[11px] text-[#111318]/40">{filteredSubs.length}</span></div>
           <div className="p-5 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trend} margin={{top:10,right:10,left:-20,bottom:0}}>
-                <defs><linearGradient id="gCount" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#0b2a4a" stopOpacity={0.18}/><stop offset="95%" stopColor="#0b2a4a" stopOpacity={0}/></linearGradient></defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="date" tick={{fill:"#64748b",fontSize:11}} tickLine={false} axisLine={{stroke:"#e2e8f0"}}/>
-                <YAxis tick={{fill:"#64748b",fontSize:11}} tickLine={false} axisLine={false} allowDecimals={false}/>
-                <Tooltip contentStyle={tooltipStyle} cursor={{stroke:"#cbd5e1"}} />
-                <Area type="monotone" dataKey="value" name={t("dash.table.submission")} stroke="#0b2a4a" fill="url(#gCount)" strokeWidth={2} dot={false} activeDot={{r:4, fill:"#0b2a4a"}}/>
+                <defs><linearGradient id="gCount" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#1d6bff" stopOpacity={0.2}/><stop offset="95%" stopColor="#1d6bff" stopOpacity={0}/></linearGradient></defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(17,19,24,0.08)" vertical={false} />
+                <XAxis dataKey="date" tick={{fill:"#6b6f76",fontSize:11}} tickLine={false} axisLine={{stroke:"rgba(17,19,24,0.12)"}}/>
+                <YAxis tick={{fill:"#6b6f76",fontSize:11}} tickLine={false} axisLine={false} allowDecimals={false}/>
+                <Tooltip contentStyle={tooltipStyle} cursor={{stroke:"rgba(17,19,24,0.18)"}} />
+                <Area type="monotone" dataKey="value" name={t("dash.table.submission")} stroke="#1d6bff" fill="url(#gCount)" strokeWidth={2} dot={false} activeDot={{r:4, fill:"#1d6bff"}}/>
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         <div className="vl-card">
-          <div className="vl-card-header"><h2 className="font-semibold text-[#0b2a4a]">{t("dash.chart.severity")}</h2></div>
+          <div className="vl-card-header"><h2 className="font-medium text-[#111318]">{t("dash.chart.severity")}</h2></div>
           <div className="p-5 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -111,7 +118,7 @@ export default function DashboardPage() {
                   {bySeverity.map((e,i)=><Cell key={e.name} fill={SEV_COLORS[e.name] || FALLBACK[i%FALLBACK.length]} opacity={!focus||focus===e.name?1:0.3} />)}
                 </Pie>
                 <Tooltip contentStyle={tooltipStyle} />
-                <Legend verticalAlign="bottom" iconType="circle" iconSize={8} formatter={(v)=> <span style={{color:"#475569",fontSize:12}}>{v}</span>} />
+                <Legend verticalAlign="bottom" iconType="circle" iconSize={8} formatter={(v)=> <span style={{color:"rgba(17,19,24,.6)",fontSize:12}}>{v}</span>} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -120,16 +127,16 @@ export default function DashboardPage() {
 
       <div className="grid xl:grid-cols-2 gap-6">
         <div className="vl-card">
-          <div className="vl-card-header"><h2 className="font-semibold text-[#0b2a4a]">{t("dash.chart.type")}</h2></div>
+          <div className="vl-card-header"><h2 className="font-medium text-[#111318]">{t("dash.chart.type")}</h2></div>
           <div className="p-5 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byType} layout="vertical" margin={{top:0,right:16,left:8,bottom:0}} barSize={18}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
-                <XAxis type="number" tick={{fill:"#64748b",fontSize:11}} tickLine={false} axisLine={{stroke:"#e2e8f0"}} allowDecimals={false}/>
-                <YAxis type="category" dataKey="name" tick={{fill:"#475569",fontSize:11}} tickLine={false} axisLine={false} width={110}/>
-                <Tooltip contentStyle={tooltipStyle} cursor={{fill:"#f8fafc"}} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(17,19,24,0.08)" horizontal={false} />
+                <XAxis type="number" tick={{fill:"#6b6f76",fontSize:11}} tickLine={false} axisLine={{stroke:"rgba(17,19,24,0.12)"}} allowDecimals={false}/>
+                <YAxis type="category" dataKey="name" tick={{fill:"#6b6f76",fontSize:11}} tickLine={false} axisLine={false} width={110}/>
+                <Tooltip contentStyle={tooltipStyle} cursor={{fill:"#f4f2ec"}} />
                 <Bar dataKey="value" name={t("dash.table.submission")} radius={[0,4,4,0]} onClick={(d:any)=>setFocus(focus===d.name?null:d.name)}>
-                  {byType.map((e)=> <Cell key={e.name} fill={focus===e.name?"#1d4ed8":"#0b2a4a"} opacity={!focus||focus===e.name?1:0.4} />)}
+                  {byType.map((e)=> <Cell key={e.name} fill={focus===e.name?"#1d6bff":"#111318"} opacity={!focus||focus===e.name?1:0.4} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -137,13 +144,13 @@ export default function DashboardPage() {
         </div>
 
         <div className="vl-card">
-          <div className="vl-card-header flex items-center justify-between"><h2 className="font-semibold text-[#0b2a4a]">{t("queue.approvals")}</h2><Link to="/app/actions" className="text-xs text-blue-700 hover:underline flex items-center gap-1">{t("common.open")} <ArrowRight size={12}/></Link></div>
-          <div className="divide-y divide-slate-100 max-h-72 overflow-auto">
-            {pendingActions.length === 0 && <div className="p-5 text-sm text-slate-500">{t("queue.emptyApprovals")}</div>}
+          <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.approvals")}</h2><Link to="/app/actions" className="text-[11px] text-[#1d6bff] hover:underline flex items-center gap-1">{t("common.open")} <ArrowRight size={12}/></Link></div>
+          <div className="divide-y divide-[#111318]/10 max-h-72 overflow-auto">
+            {pendingActions.length === 0 && <div className="p-5 text-sm text-[#111318]/45">{t("queue.emptyApprovals")}</div>}
             {pendingActions.slice(0,6).map((a:any)=>(
               <div key={a.id} className="p-4 flex items-center justify-between gap-4">
-                <div className="min-w-0"><div className="font-medium text-slate-900 truncate">{a.title}</div><div className="text-xs text-slate-500 truncate">{a.twin?.name || "—"} · {a.priority}</div></div>
-                <button onClick={()=>approve(a.id)} className="shrink-0 px-3 py-1.5 rounded-md bg-[#0b2a4a] text-white text-xs hover:bg-[#123a63]">{t("common.approve")}</button>
+                <div className="min-w-0"><div className="font-medium text-[#111318] truncate">{a.title}</div><div className="text-xs text-[#111318]/45 truncate">{a.twin?.name || "N/D"} · {a.priority}</div></div>
+                <button onClick={()=>approve(a.id)} className="shrink-0 rounded-full bg-[#1d6bff] px-3.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#0f5ce0]">{t("common.approve")}</button>
               </div>
             ))}
           </div>
@@ -151,12 +158,12 @@ export default function DashboardPage() {
       </div>
 
       <div className="vl-card">
-        <div className="vl-card-header flex items-center justify-between"><h2 className="font-semibold text-[#0b2a4a]">{t("queue.triage")}</h2><Link to="/app/submissions" className="text-xs text-blue-700 hover:underline">{t("common.open")}</Link></div>
+        <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.triage")}</h2><Link to="/app/submissions" className="text-[11px] text-[#1d6bff] hover:underline">{t("common.open")}</Link></div>
         <div className="overflow-auto">
           <table className="vl-table"><thead><tr><th className="vl-th">{t("dash.table.submission")}</th><th className="vl-th">{t("dash.table.type")}</th><th className="vl-th">{t("dash.table.status")}</th><th className="vl-th">{t("dash.table.created")}</th></tr></thead>
             <tbody>
-              {queue.map((s:any)=>(<tr key={s.id} className="hover:bg-slate-50/70"><td className="vl-td"><div className="font-medium text-slate-900">{s.title||s.id.slice(0,8)}</div><div className="text-xs text-slate-500 truncate max-w-[420px]">{s.content}</div></td><td className="vl-td text-xs">{s.type}</td><td className="vl-td"><span className="text-xs px-2 py-1 rounded bg-amber-50 text-amber-700 font-medium">{s.status}</span></td><td className="vl-td text-xs text-slate-500">{new Date(s.createdAt).toLocaleString()}</td></tr>))}
-              {queue.length===0 && <tr><td className="vl-td text-slate-500" colSpan={4}>{t("queue.emptyTriage")}</td></tr>}
+              {queue.map((s:any)=>(<tr key={s.id} className="transition hover:bg-[#f7f6f1]"><td className="vl-td"><div className="font-medium text-[#111318]">{s.title||s.id.slice(0,8)}</div><div className="text-xs text-[#111318]/45 truncate max-w-[420px]">{s.content}</div></td><td className="vl-td text-xs">{s.type}</td><td className="vl-td"><span className="text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 font-medium">{s.status}</span></td><td className="vl-td text-xs text-[#111318]/45">{new Date(s.createdAt).toLocaleString()}</td></tr>))}
+              {queue.length===0 && <tr><td className="vl-td text-[#111318]/45" colSpan={4}>{t("queue.emptyTriage")}</td></tr>}
             </tbody>
           </table>
         </div>
