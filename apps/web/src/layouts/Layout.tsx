@@ -39,7 +39,7 @@ export default function Layout() {
         <div className="pointer-events-none absolute -right-28 top-1/4 h-72 w-72 rounded-full bg-[#1d6bff]/20 blur-[100px]" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#0a2e73]/30 blur-[100px]" />
 
-        <div className="relative h-[72px] px-5 flex items-center border-b border-white/10 shrink-0">
+        <div className="relative h-[72px] px-5 flex items-center shrink-0">
           <div aria-label="VITALINK AI"><BrandLogo dark /></div>
         </div>
 
@@ -74,7 +74,7 @@ export default function Layout() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-[72px] bg-[#05070d] text-white border-b border-white/10 px-5 sm:px-7 flex items-center justify-end sticky top-0 z-20 shrink-0">
+        <header className="h-[72px] bg-[#05070d] text-white px-5 sm:px-7 flex items-center justify-end sticky top-0 z-20 shrink-0">
 
           <div className="flex items-center gap-2.5 sm:gap-3 relative">
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-white/60"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>{t("header.online")}</div>
