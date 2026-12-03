@@ -73,7 +73,6 @@ export default function LoginPage() {
                 <h1 className="mt-6 text-[34px] font-semibold leading-[1.04] tracking-[-0.045em] lg:text-[38px]">
                   {words.join(" ")} <span className="vl-serif text-[#5ea2ff]">{last}</span>
                 </h1>
-                <p className="mt-5 max-w-[340px] text-[13px] leading-relaxed text-white/45">{t("login.desc")}</p>
               </div>
 
               <div className="relative mt-10 space-y-3.5">
