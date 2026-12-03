@@ -3,6 +3,9 @@ import { useAuthStore } from "./stores/auth";
 import Layout from "./layouts/Layout";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PublicReportPage from "./pages/PublicReportPage";
 import DashboardPage from "./pages/DashboardPage";
 import IntakePage from "./pages/IntakePage";
@@ -26,6 +29,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/report" element={<PublicReportPage />} />
       <Route path="/app" element={<Protected><Layout /></Protected>}>
         <Route index element={<DashboardPage />} />
