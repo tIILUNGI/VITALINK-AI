@@ -73,7 +73,7 @@ export default function Layout() {
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col bg-[#05070d]">
         <header className="h-[72px] bg-[#05070d] text-white px-5 sm:px-7 flex items-center justify-end sticky top-0 z-20 shrink-0">
 
           <div className="flex items-center gap-2.5 sm:gap-3 relative">
@@ -105,7 +105,7 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 p-5 sm:p-7 overflow-auto">
+        <main className="flex-1 p-5 sm:p-7 overflow-auto bg-[#f4f2ec] rounded-tl-3xl">
           <div className="max-w-[1600px] mx-auto min-h-full flex flex-col">
             <div className="flex-1"><Outlet /></div>
             <footer className="pt-8 mt-8 border-t border-[#111318]/10 text-[10px] uppercase tracking-[0.16em] text-[#111318]/35 flex flex-col sm:flex-row justify-between gap-2">
