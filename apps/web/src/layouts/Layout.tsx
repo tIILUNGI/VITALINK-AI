@@ -35,12 +35,12 @@ export default function Layout() {
 
   return (
     <div className="h-screen overflow-hidden bg-[#f4f2ec] text-[#111318] flex">
-      <aside className="relative w-72 bg-[#05070d] text-white flex flex-col shrink-0 h-screen sticky top-0 overflow-hidden border-r border-white/[0.06]">
+      <aside className="relative w-72 bg-[#05070d] text-white flex flex-col shrink-0 h-screen sticky top-0 overflow-hidden">
         <div className="pointer-events-none absolute -right-28 top-1/4 h-72 w-72 rounded-full bg-[#1d6bff]/20 blur-[100px]" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#0a2e73]/30 blur-[100px]" />
 
-        <div className="relative px-5 py-5 border-b border-white/10">
-          <Link to="/app" aria-label="VITALINK AI"><BrandLogo dark /></Link>
+        <div className="relative h-[72px] px-5 flex items-center border-b border-white/10 shrink-0">
+          <div aria-label="VITALINK AI"><BrandLogo dark /></div>
         </div>
 
         <div className="relative px-3 py-5 flex-1 min-h-0">
@@ -74,11 +74,8 @@ export default function Layout() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-[#05070d] text-white border-b border-white/10 px-5 sm:px-7 flex items-center justify-between sticky top-0 z-20">
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-white/90 truncate">{current?.label || t("header.title")}</div>
-            <div className="text-[11px] text-white/35 truncate">{t("header.subtitle")}</div>
-          </div>
+        <header className="h-[72px] bg-[#05070d] text-white border-b border-white/10 px-5 sm:px-7 flex items-center justify-end sticky top-0 z-20 shrink-0">
+
           <div className="flex items-center gap-2.5 sm:gap-3 relative">
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-white/60"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>{t("header.online")}</div>
             <LanguageToggle dark />
@@ -86,7 +83,7 @@ export default function Layout() {
               <Bell size={15} />
               {(notifData?.unread || 0) > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1d6bff] text-white text-[10px] flex items-center justify-center ring-2 ring-[#05070d]">{notifData.unread}</span>}
             </button>
-            <Link to="/app/profile" className="hidden md:flex items-center gap-2 pl-3 border-l border-white/10 hover:opacity-80">
+            <Link to="/app/profile" className="hidden md:flex items-center gap-2 pl-2 hover:opacity-80">
               {user?.avatarUrl ? <img src={user.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover ring-1 ring-white/20" /> : <div className="w-8 h-8 rounded-full bg-[#1d6bff]/20 text-white text-xs font-semibold flex items-center justify-center ring-1 ring-[#5ea2ff]/30">{(user?.name || "U").slice(0,1)}</div>}
               <div className="text-xs"><div className="font-medium text-white/85 leading-tight">{user?.name}</div><div className="text-[10px] uppercase tracking-[0.12em] text-white/35">{user?.role}</div></div>
             </Link>
