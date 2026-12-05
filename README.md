@@ -182,7 +182,7 @@ npm run dev
 
 ## Qualidade, segurança e testes
 
-- **Testes**: 30 testes unitários cobrindo autenticação, validação, fallback de IA, política de uploads, rate limiting e o backend demo do frontend. Executar com `npm test`.
+- **Testes**: 34 testes unitários cobrindo autenticação, validação, fallback de IA, política de uploads, rate limiting e o backend demo do frontend. Executar com `npm test`.
 - **Segurança**: cabeçalhos HTTP endurecidos, CORS restrito, rate limiting por IP, validação de payloads com Zod, RBAC, limites de upload, extensões geradas a partir do MIME type e segredo JWT obrigatório em produção.
 - **Acessibilidade**: navegação por teclado, skip link, landmarks, `aria-expanded`, labels associados, estados de foco visíveis e contraste reforçado.
 - **Eficiência**: code splitting por rota, chunks de vendor separados, compressão gzip e cache de assets no nginx, índices de base de dados.

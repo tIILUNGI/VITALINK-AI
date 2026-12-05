@@ -11,7 +11,9 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:push": "prisma db push --accept-data-loss",
     "seed": "tsx src/database/seed.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.0",

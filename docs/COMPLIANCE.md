@@ -63,7 +63,7 @@ Cobertura funcional dos testes:
 - Política de uploads e extensões seguras.
 - Paridade de chaves de tradução PT/EN e ausência de separadores com travessão.
 
-Resultado atual: **30 testes aprovados**.
+Resultado atual: **34 testes aprovados**.
 
 ## 5. Acessibilidade
 
