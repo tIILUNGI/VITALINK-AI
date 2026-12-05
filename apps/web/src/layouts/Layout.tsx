@@ -153,7 +153,7 @@ export default function Layout() {
             <button
               onClick={() => setOpenNotif(v => !v)}
               className="relative w-9 h-9 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-white/60 hover:bg-white/[0.08] hover:text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ea2ff]"
-              aria-label={t("notif.title")}
+              aria-label={notifData?.unread ? `${t("notif.title")} (${notifData.unread})` : t("notif.title")}
               aria-expanded={openNotif}
               aria-haspopup="dialog"
             >
