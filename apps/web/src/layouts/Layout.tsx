@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate, Link, useLocation } from "react-router-dom";
-import { AlertTriangle, FileInput, LayoutDashboard, Map, ScrollText, ShieldCheck, Waypoints, LogOut, Bell, Settings, X, UserCircle } from "lucide-react";
+import { AlertTriangle, FileInput, LayoutDashboard, Map, ScrollText, ShieldCheck, Waypoints, LogOut, Bell, Settings, X, UserCircle, Menu } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "../stores/auth";
@@ -15,6 +15,7 @@ export default function Layout() {
   const { t } = useI18n();
   const qc = useQueryClient();
   const [openNotif, setOpenNotif] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
   const { data: notifData } = useQuery({ queryKey: ["notifications"], queryFn: () => get<any>("/notifications"), refetchInterval: 10000 });
 
   const nav = [
@@ -35,12 +36,14 @@ export default function Layout() {
 
   return (
     <div className="h-screen overflow-hidden bg-[#f4f2ec] text-[#111318] flex">
-      <aside className="relative w-72 bg-[#05070d] text-white flex flex-col shrink-0 h-screen sticky top-0 overflow-hidden">
+      {mobileNav && <button aria-label="Close menu" onClick={() => setMobileNav(false)} className="fixed inset-0 bg-black/50 z-40 lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#05070d] text-white flex flex-col shrink-0 h-screen overflow-hidden transition-transform duration-200 lg:static lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="pointer-events-none absolute -right-28 top-1/4 h-72 w-72 rounded-full bg-[#1d6bff]/20 blur-[100px]" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-[#0a2e73]/30 blur-[100px]" />
 
-        <div className="relative h-[72px] px-5 flex items-center shrink-0">
+        <div className="relative h-[72px] px-5 flex items-center justify-between shrink-0">
           <div aria-label="VITALINK AI"><BrandLogo dark /></div>
+          <button onClick={() => setMobileNav(false)} className="lg:hidden w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06]"><X size={16} /></button>
         </div>
 
         <div className="relative px-3 py-5 flex-1 min-h-0">
@@ -49,7 +52,7 @@ export default function Layout() {
           </div>
           <nav className="space-y-1">
             {nav.map(({ to, label, icon: Icon, end }: any) => (
-              <NavLink key={to} to={to} end={end} className={({ isActive }) => `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition ${isActive ? "bg-white/[0.07] text-white font-medium" : "text-white/50 hover:bg-white/[0.04] hover:text-white"}`}>
+              <NavLink key={to} to={to} end={end} onClick={() => setMobileNav(false)} className={({ isActive }) => `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] transition ${isActive ? "bg-white/[0.07] text-white font-medium" : "text-white/50 hover:bg-white/[0.04] hover:text-white"}`}>
                 {({ isActive }) => (
                   <>
                     <span className={`absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-[#1d6bff] transition-opacity ${isActive ? "opacity-100" : "opacity-0"}`} />
@@ -74,7 +77,11 @@ export default function Layout() {
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col bg-[#05070d]">
-        <header className="h-[72px] bg-[#05070d] text-white px-5 sm:px-7 flex items-center justify-end sticky top-0 z-20 shrink-0">
+        <header className="h-[72px] bg-[#05070d] text-white px-4 sm:px-7 flex items-center justify-between lg:justify-end sticky top-0 z-20 shrink-0">
+          <div className="flex items-center gap-3 lg:hidden">
+            <button onClick={() => setMobileNav(true)} className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/[0.06]" aria-label="Open menu"><Menu size={16} /></button>
+            <BrandLogo dark showText={false} className="scale-90 origin-left" />
+          </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3 relative">
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-white/60"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>{t("header.online")}</div>
@@ -88,7 +95,7 @@ export default function Layout() {
               <div className="text-xs"><div className="font-medium text-white/85 leading-tight">{user?.name}</div><div className="text-[10px] uppercase tracking-[0.12em] text-white/35">{user?.role}</div></div>
             </Link>
             {openNotif && (
-              <div className="absolute right-0 top-12 w-[380px] bg-[#0a0f18] border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden">
+              <div className="absolute right-0 top-12 w-[min(380px,calc(100vw-2rem))] bg-[#0a0f18] border border-white/10 rounded-2xl shadow-2xl z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between"><div className="font-medium text-white text-sm">{t("notif.title")}</div><div className="flex items-center gap-3"><button onClick={readAll} className="text-[11px] text-[#5ea2ff] hover:underline">{t("notif.readAll")}</button><button onClick={()=>setOpenNotif(false)} className="text-white/40 hover:text-white"><X size={14}/></button></div></div>
                 <div className="max-h-[360px] overflow-auto">
                   {(notifData?.notifications || []).length === 0 && <div className="p-4 text-sm text-white/40">{t("notif.empty")}</div>}
