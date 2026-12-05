@@ -93,7 +93,7 @@ export default function Layout() {
           <button aria-label={t("nav.closeMenu")} onClick={() => setMobileNav(false)} className="lg:hidden w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ea2ff]"><X size={16} /></button>
         </div>
 
-        <div className="relative px-3 py-5 flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10">
+        <div className="relative px-3 py-5 flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar">
           <nav aria-label={t("nav.primary")} className="space-y-5">
             {navGroups.map((group) => (
               <div key={group.key}>
