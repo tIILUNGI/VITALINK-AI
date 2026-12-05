@@ -16,7 +16,8 @@
     "pretest": "npm run build -w packages/shared-types && npm run build -w packages/validation",
     "test": "npm run test -w apps/api && npm run test -w apps/web",
     "lint": "npm run lint -w apps/api && npm run lint -w apps/web",
-    "typecheck": "npm run build -w packages/shared-types && npm run build -w packages/validation && npm run typecheck -w apps/api && npm run typecheck -w apps/web"
+    "typecheck": "npm run build -w packages/shared-types && npm run build -w packages/validation && npm run typecheck -w apps/api && npm run typecheck -w apps/web",
+    "test:coverage": "npm run test:coverage -w apps/api && npm run test:coverage -w apps/web"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
