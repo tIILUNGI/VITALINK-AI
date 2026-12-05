@@ -7,6 +7,7 @@ import { useI18n } from "../i18n/useI18n";
 import LanguageToggle from "../components/LanguageToggle";
 import BrandLogo from "../components/BrandLogo";
 import { get, post } from "../services/api";
+import type { NotificationItem } from "../types";
 
 export default function Layout() {
   const { user, logout } = useAuthStore();
@@ -16,7 +17,7 @@ export default function Layout() {
   const qc = useQueryClient();
   const [openNotif, setOpenNotif] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
-  const { data: notifData } = useQuery({ queryKey: ["notifications"], queryFn: () => get<any>("/notifications"), refetchInterval: 10000 });
+  const { data: notifData } = useQuery({ queryKey: ["notifications"], queryFn: () => get<{ notifications: NotificationItem[]; unread: number }>("/notifications"), refetchInterval: 10000 });
 
   const navGroups = [
     {
@@ -159,7 +160,7 @@ export default function Layout() {
               aria-haspopup="dialog"
             >
               <Bell size={15} />
-              {(notifData?.unread || 0) > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1d6bff] text-white text-[10px] flex items-center justify-center ring-2 ring-[#05070d]">{notifData.unread}</span>}
+              {(notifData?.unread || 0) > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1d6bff] text-white text-[10px] flex items-center justify-center ring-2 ring-[#05070d]">{notifData?.unread ?? 0}</span>}
             </button>
             <Link to="/app/profile" className="hidden md:flex items-center gap-2 pl-2 hover:opacity-80">
               {user?.avatarUrl ? <img src={user.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover ring-1 ring-white/20" /> : <div className="w-8 h-8 rounded-full bg-[#1d6bff]/20 text-white text-xs font-semibold flex items-center justify-center ring-1 ring-[#5ea2ff]/30">{(user?.name || "U").slice(0,1)}</div>}
@@ -170,7 +171,7 @@ export default function Layout() {
                 <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between"><div className="font-medium text-white text-sm">{t("notif.title")}</div><div className="flex items-center gap-3"><button onClick={readAll} className="text-[11px] text-[#5ea2ff] hover:underline">{t("notif.readAll")}</button><button onClick={()=>setOpenNotif(false)} className="text-white/40 hover:text-white"><X size={14}/></button></div></div>
                 <div className="max-h-[360px] overflow-auto">
                   {(notifData?.notifications || []).length === 0 && <div className="p-4 text-sm text-white/40">{t("notif.empty")}</div>}
-                  {(notifData?.notifications || []).map((n: any) => (
+                  {(notifData?.notifications || []).map((n: NotificationItem) => (
                     <div key={n.id} className={`px-4 py-3 border-b border-white/[0.06] ${n.read ? "" : "bg-[#1d6bff]/10"}`}>
                       <div className="flex justify-between gap-2"><div className="text-[13px] font-medium text-white/85">{n.title}</div>{!n.read && <button onClick={()=>markRead(n.id)} className="text-[11px] text-[#5ea2ff]">{t("notif.read")}</button>}</div>
                       <div className="text-xs text-white/45 mt-0.5">{n.message}</div>

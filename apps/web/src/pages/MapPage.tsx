@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { Twin } from "../types";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
@@ -37,21 +38,21 @@ export default function MapPage() {
   const navigate = useNavigate();
   const [commandMode, setCommandMode] = useState<"normal" | "alert" | "evacuation">("alert");
   const [satellite, setSatellite] = useState(true);
-  const { data, isLoading } = useQuery({ queryKey: ["twins"], queryFn: () => get<any>("/twins"), refetchInterval: 5000 });
-  const twins = (data?.twins || []).filter((tw: any) => Number.isFinite(tw.latitude) && Number.isFinite(tw.longitude));
-  const center: [number, number] = twins.length ? [twins[0].latitude, twins[0].longitude] : [-8.8383, 13.2344];
-  const critical = twins.filter((tw: any) => tw.severity === "CRITICAL").length;
-  const high = twins.filter((tw: any) => tw.severity === "HIGH").length;
-  const active = twins.filter((tw: any) => tw.status !== "RESOLVED" && tw.status !== "CLOSED").length;
+  const { data, isLoading } = useQuery({ queryKey: ["twins"], queryFn: () => get<{ twins: Twin[] }>("/twins"), refetchInterval: 5000 });
+  const twins = (data?.twins || []).filter((tw): tw is Twin & { latitude: number; longitude: number } => typeof tw.latitude === 'number' && Number.isFinite(tw.latitude) && typeof tw.longitude === 'number' && Number.isFinite(tw.longitude)) as Array<Twin & { latitude: number; longitude: number }>;
+  const center: [number, number] = twins.length ? [Number(twins[0].latitude), Number(twins[0].longitude)] : [-8.8383, 13.2344];
+  const critical = twins.filter((tw: Twin) => tw.severity === "CRITICAL").length;
+  const high = twins.filter((tw: Twin) => tw.severity === "HIGH").length;
+  const active = twins.filter((tw: Twin) => tw.status !== "RESOLVED" && tw.status !== "CLOSED").length;
   const labels = lang === "pt"
     ? { command: "Comando Unificado", active: "Incidentes ativos", layers: "Camadas", live: "AO VIVO", weather: "Meteorologia e risco", responders: "Equipas de resposta", ai: "Recomendações de IA", dispatch: "Despachar recurso mais próximo", rainfall: "Precipitação", flood: "Risco de cheia", wind: "Rajada de vento", heat: "Índice de calor", landslide: "Deslizamento", storm: "Célula de tempestade", units: "unidades disponíveis", deploying: "em operação", alert: "Alerta operacional" }
     : { command: "Unified Command", active: "Active incidents", layers: "Layers", live: "LIVE", weather: "Weather & hazard intelligence", responders: "Response teams", ai: "AI recommendations", dispatch: "Dispatch nearest resource", rainfall: "Rainfall", flood: "Flood risk", wind: "Wind gust", heat: "Heat index", landslide: "Landslide", storm: "Storm cell", units: "units available", deploying: "deployed", alert: "Operational alert" };
 
   const incidentCards = useMemo(() => {
     const filtered = commandMode === "alert"
-      ? twins.filter((tw: any) => ["CRITICAL", "HIGH"].includes(tw.severity))
+      ? twins.filter((tw: Twin) => ["CRITICAL", "HIGH"].includes(tw.severity))
       : commandMode === "evacuation"
-        ? twins.filter((tw: any) => ["FLOOD", "WEATHER_ALERT"].includes(tw.type))
+        ? twins.filter((tw: Twin) => ["FLOOD", "WEATHER_ALERT"].includes(tw.type))
         : twins;
     return filtered.slice(0, 6);
   }, [twins, commandMode]);
@@ -97,7 +98,7 @@ export default function MapPage() {
           <div className="vl-command-panel-title"><span><AlertTriangle size={14} className="text-[#ff5663]" /> {labels.active}</span><b>{active}</b></div>
           <div className="space-y-2 p-2.5">
             {isLoading && <div className="p-4 text-xs text-white/55">{t("map.loading")}</div>}
-            {!isLoading && incidentCards.map((tw: any) => (
+            {!isLoading && incidentCards.map((tw: Twin) => (
               <Link to={`/app/twins/${tw.id}`} key={tw.id} className="vl-incident-card">
                 <div className="flex items-start gap-2.5">
                   <span className="vl-incident-glyph" style={{ backgroundColor: severityColors[tw.severity] || "#f5c542" }}>{tw.type === "FLOOD" ? "≈" : tw.type === "MEDICAL_EMERGENCY" ? "+" : "!"}</span>
@@ -120,8 +121,8 @@ export default function MapPage() {
           <MapContainer center={center} zoom={12} zoomControl={false} className="vl-command-map">
             <TileLayer url={satellite ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution={satellite ? "Tiles &copy; Esri" : "&copy; OpenStreetMap contributors"} />
             <ZoomControl position="topright" />
-            {twins.map((tw: any) => (
-              <Marker key={tw.id} position={[tw.latitude, tw.longitude]} icon={markerIcon(tw.severity, tw.type)}>
+            {twins.map((tw) => (
+              <Marker key={tw.id} position={[Number(tw.latitude), Number(tw.longitude)]} icon={markerIcon(tw.severity, tw.type)}>
                 <Popup>
                   <div className="text-sm">
                     <div className="font-semibold text-[#111318]">{tw.name}</div>
