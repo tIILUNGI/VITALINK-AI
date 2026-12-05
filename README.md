@@ -5,6 +5,54 @@
 
 VITALINK AI é um MVP que transforma relatos humanos não estruturados (texto, áudio, imagem, documento e localização) em inteligência operacional estruturada, verificável e acionável. Os casos são representados por **Digital Twins**, avaliados por um pipeline de IA com fallback determinístico e encaminhados através de um fluxo de aprovação humana.
 
+## Repositório da submissão
+
+Repositório público: **https://github.com/tIILUNGI/VITALINK-AI**
+
+O repositório contém o código completo do frontend, API, packages partilhados,
+infraestrutura Docker, testes, documentação técnica e os ficheiros de
+configuração necessários para reproduzir o projeto.
+
+## Vertical escolhido
+
+**Coordenação de resposta operacional para emergências e necessidades sociais.**
+O vertical foi escolhido porque combina sinais fragmentados de cidadãos e
+instituições com a necessidade de priorização, rastreabilidade e decisão
+humana responsável.
+
+## Abordagem e lógica
+
+1. Receber texto, áudio, imagem, documento e localização através do portal
+   público ou do intake autenticado.
+2. Validar payloads e uploads com schemas e allowlists.
+3. Extrair entidades, tipo, severidade, lacunas e recomendações através do
+   provider Gemini ou do fallback determinístico do MVP.
+4. Correlacionar o caso com evidências e Digital Twins existentes.
+5. Criar recomendações de ação com proveniência explícita.
+6. Exigir aprovação humana para ações críticas, registar a decisão e
+   acompanhar o estado até à resolução.
+
+## Como a solução funciona
+
+O frontend React consulta a API Express através de TanStack Query. A API
+persiste dados em PostgreSQL/PostGIS com Prisma, expõe autenticação JWT/RBAC,
+auditoria e uploads controlados, e pode transmitir atualizações por WebSocket.
+O mapa Leaflet apresenta a dimensão geográfica dos Digital Twins. Em hosts
+frontend-only, o adaptador demo permite avaliar o percurso no browser, mas não
+substitui a API partilhada de uma implantação institucional.
+
+## Suposições do MVP
+
+- O operador humano confirma inferências antes de qualquer ação crítica.
+- Localização, severidade e duplicados podem ser incertos e devem manter a
+  proveniência e a confiança visíveis.
+- Os dados seed, números, percentuais e testemunhos da landing page são
+  ilustrativos e não representam KPIs, instituições ou resultados de piloto
+  reais.
+- Produção requer identidade institucional, API persistente, armazenamento
+  externo e políticas de segurança adicionais descritas em
+  [`docs/VALIDATION_PLAN.md`](docs/VALIDATION_PLAN.md).
+
 ## Alinhamento com o problema
 
 | Necessidade | Implementação no sistema |
@@ -142,6 +190,17 @@ npm run dev
 - **CI**: workflow em `.github/workflows/ci.yml` que instala, gera o cliente Prisma, executa testes e compila.
 
 Detalhe dos controlos e evidências: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) e [`docs/SECURITY.md`](docs/SECURITY.md).
+
+## Parâmetros de avaliação
+
+| Área | Evidência principal |
+|---|---|
+| Qualidade do código | TypeScript estrito, arquitetura modular, build e CI |
+| Segurança | Zod, JWT/RBAC, bcrypt, CSP, CORS, rate limiting, uploads e auditoria |
+| Eficiência | Lazy routes, chunks, gzip, cache e índices Prisma |
+| Testes | Testes unitários API/frontend e verificações funcionais documentadas |
+| Acessibilidade | Axe, teclado, landmarks, skip link, labels e ARIA |
+| Alinhamento | Recolha multimodal, IA assistida, verificação, coordenação e auditoria |
 
 ## Documentação e entregáveis
 

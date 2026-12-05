@@ -11,7 +11,8 @@ import { get, post } from "../services/api";
 export default function Layout() {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const staticDemo = typeof window !== "undefined" && (/(\.|^)vercel\.app$/i.test(window.location.hostname) || import.meta.env.VITE_DEMO_MODE === "true");
   const qc = useQueryClient();
   const [openNotif, setOpenNotif] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
@@ -185,6 +186,15 @@ export default function Layout() {
         <main id="app-main" tabIndex={-1} className="flex-1 p-5 sm:p-7 overflow-auto bg-[#f4f2ec] rounded-tl-3xl lg:rounded-br-3xl focus:outline-none">
           <div className="max-w-[1600px] mx-auto min-h-full flex flex-col">
             <div className="flex-1">
+              {staticDemo && (
+                <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-50 px-4 py-3 text-[12px] text-amber-950">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                  <div>
+                    <strong className="font-semibold">{lang === "pt" ? "Modo demonstração" : "Demonstration mode"}</strong>
+                    <p className="mt-0.5 leading-relaxed">{lang === "pt" ? "Os dados apresentados são locais e ilustrativos. Este modo não é uma operação partilhada entre instituições." : "Displayed data is local and illustrative. This mode is not a shared operation between institutions."}</p>
+                  </div>
+                </div>
+              )}
               <Suspense fallback={<div role="status" aria-live="polite" className="py-16 flex justify-center"><span className="h-6 w-6 animate-spin rounded-full border-2 border-[#111318]/15 border-t-[#1d6bff]" /><span className="sr-only">Loading</span></div>}>
                 <Outlet />
               </Suspense>

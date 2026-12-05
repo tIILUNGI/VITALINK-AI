@@ -591,6 +591,10 @@ export default function LandingPage() {
   const token = useAuthStore(s => s.token);
   const { lang } = useI18n();
   const c = COPY[lang];
+  const staticDemo = typeof window !== "undefined" && (/(\.|^)vercel\.app$/i.test(window.location.hostname) || import.meta.env.VITE_DEMO_MODE === "true");
+  const disclosure = lang === "pt"
+    ? "Demonstração: indicadores, ocorrências e feedback são ilustrativos. A operação real requer API, dados institucionais autorizados e validação do modelo."
+    : "Demonstration: indicators, incidents and feedback are illustrative. Real operation requires the API, authorized institutional data and model validation.";
   const [menu, setMenu] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -653,12 +657,12 @@ export default function LandingPage() {
               <div className="absolute left-1/2 top-1/2 h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1d6bff]/20 blur-[110px]" />
               <PhoneA c={c} />
               <PhoneB c={c} />
-              <div className="absolute -left-2 bottom-1 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0a0f18]/90 px-3 py-1.5 text-[10px] text-white/70 backdrop-blur sm:bottom-3 sm:left-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" /> {c.hero.live}
+               <div className="absolute -left-2 bottom-1 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0a0f18]/90 px-3 py-1.5 text-[10px] text-white/70 backdrop-blur sm:bottom-3 sm:left-2">
+                 <span className={`h-1.5 w-1.5 rounded-full ${staticDemo ? "bg-amber-300" : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"}`} /> {staticDemo ? (lang === "pt" ? "Demonstração · dados ilustrativos" : "Demo · illustrative data") : c.hero.live}
               </div>
-              <div className="absolute right-0 top-1 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0a0f18]/90 px-3 py-1.5 text-[10px] text-white/70 backdrop-blur sm:top-3">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#5ea2ff]" /> {c.hero.approval}
-              </div>
+               <div className="absolute right-0 top-1 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-[#0a0f18]/90 px-3 py-1.5 text-[10px] text-white/70 backdrop-blur sm:top-3">
+                 <span className="h-1.5 w-1.5 rounded-full bg-[#5ea2ff]" /> {c.hero.approval}
+               </div>
             </div>
           </Reveal>
         </div>
@@ -678,14 +682,15 @@ export default function LandingPage() {
                 {c.about.t2}
               </h2>
               <p className="mt-6 max-w-[480px] text-[14px] leading-relaxed text-[#111318]/55">{c.about.desc}</p>
-              <div className="mt-10 grid grid-cols-3 gap-5 border-t border-[#111318]/10 pt-8">
-                {c.about.stats.map(s => (
+               <div className="mt-10 grid grid-cols-3 gap-5 border-t border-[#111318]/10 pt-8">
+                 {c.about.stats.map(s => (
                   <div key={s.l}>
                     <div className="text-[clamp(1.7rem,3vw,2.4rem)] font-semibold tracking-[-0.04em]">{s.v}</div>
                     <div className="mt-1 text-[11px] leading-snug text-[#111318]/45">{s.l}</div>
                   </div>
-                ))}
-              </div>
+                 ))}
+               </div>
+               <p className="mt-5 max-w-[480px] text-[10px] leading-relaxed text-[#111318]/45">{disclosure}</p>
             </div>
           </Reveal>
         </div>
@@ -702,7 +707,8 @@ export default function LandingPage() {
               <h2 className="mt-5 text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.04em]">
                 {c.cap.t1} <span className="font-serif font-normal italic text-[#5ea2ff]">{c.cap.accent}</span>
               </h2>
-              <p className="mt-5 max-w-[380px] text-[13px] leading-relaxed text-white/45">{c.cap.desc}</p>
+               <p className="mt-5 max-w-[380px] text-[13px] leading-relaxed text-white/45">{c.cap.desc}</p>
+               <p className="mt-4 max-w-[380px] rounded-xl border border-amber-300/20 bg-amber-300/[0.06] px-3 py-2 text-[10px] leading-relaxed text-amber-100/65">{lang === "pt" ? "Os percentuais desta secção são metas/indicadores de demonstração, não resultados de produção." : "Percentages in this section are demonstration targets/indicators, not production results."}</p>
             </div>
           </Reveal>
 

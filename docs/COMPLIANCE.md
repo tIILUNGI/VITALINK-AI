@@ -99,7 +99,23 @@ O sistema cobre o percurso completo descrito no problema:
 | API real | Continua a ser preferida quando disponível (Docker/nginx ou `VITE_API_URL`) |
 | Rotas SPA | `vercel.json` na raiz e em `apps/web/` com rewrite para `index.html` |
 
-## 8. Restrições do repositório
+## 8. Limitações declaradas e validação pendente
+
+O modo demo é local ao browser e não representa uma operação partilhada entre
+instituições. Indicadores, cenários e testemunhos da landing page são
+ilustrativos; os testemunhos estão identificados como feedback de piloto e não
+atribuídos a instituições reais.
+
+O fallback determinístico mantém o MVP utilizável, mas não substitui a
+validação de transcrição, OCR, extração de evidências, duplicados,
+classificação de risco e recomendações de um modelo multimodal. O plano
+detalhado está em [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md).
+
+Antes de produção devem ser concluídos MFA/SSO, sessões HttpOnly, gestão de
+segredos, armazenamento externo com antivírus, backups, monitorização,
+`npm audit` e teste de penetração.
+
+## 9. Restrições do repositório
 
 | Requisito | Estado |
 |---|---|

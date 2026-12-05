@@ -5,6 +5,52 @@
 html, body, #root { height: 100%; }
 body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #f4f2ec; color: #111318; }
 .leaflet-container { height: 100%; width: 100%; border-radius: 0.75rem; }
+.vitalink-map-marker { background: transparent; border: 0; }
+.vitalink-map-marker span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--marker-color); color: #fff; border: 3px solid rgba(255,255,255,.8); box-shadow: 0 0 0 5px color-mix(in srgb, var(--marker-color) 28%, transparent), 0 6px 18px rgba(0,0,0,.45); font: 700 17px/1 Inter, sans-serif; }
+.vl-command-map .leaflet-tile-pane { filter: brightness(.57) saturate(1.25) contrast(1.08); }
+.vl-command-map .leaflet-control-zoom { border: 1px solid rgba(255,255,255,.15) !important; }
+.vl-command-map .leaflet-control-zoom a { background: #0b1424; color: #fff; border-color: rgba(255,255,255,.1); }
+.vl-command-shell { min-height: calc(100vh - 56px); overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: #070c17; color: #fff; box-shadow: 0 24px 70px -40px rgba(0,0,0,.7); }
+.vl-command-topbar, .vl-command-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.vl-command-signal { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgba(29,107,255,.2); color: #5ea2ff; }
+.vl-command-search { width: min(430px, 42vw); padding: 10px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; background: rgba(255,255,255,.04); color: rgba(255,255,255,.45); font-size: 12px; }
+.vl-command-status { display: flex; align-items: center; gap: 7px; color: rgba(255,255,255,.55); font-size: 11px; }
+.vl-command-status span, .vl-live-chip span { width: 7px; height: 7px; border-radius: 50%; background: #42d392; box-shadow: 0 0 10px #42d392; }
+.vl-command-icon, .vl-map-layer-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 10px; color: rgba(255,255,255,.7); background: rgba(255,255,255,.04); }
+.vl-command-toolbar { padding-block: 10px; background: rgba(255,255,255,.02); }
+.vl-command-tab, .vl-command-action { display: inline-flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 7px 11px; color: rgba(255,255,255,.55); background: rgba(255,255,255,.03); font-size: 11px; white-space: nowrap; }
+.vl-command-tab.active { color: #fff; border-color: #ff5663; background: rgba(255,86,99,.2); }
+.vl-command-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr) 285px; min-height: 670px; }
+.vl-command-incidents, .vl-command-right { background: #091121; }
+.vl-command-incidents { border-right: 1px solid rgba(255,255,255,.08); }
+.vl-command-right { border-left: 1px solid rgba(255,255,255,.08); overflow-y: auto; }
+.vl-command-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 13px; border-bottom: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.82); font-size: 12px; font-weight: 600; }
+.vl-command-panel-title span { display: flex; align-items: center; gap: 7px; }
+.vl-command-panel-title b { color: #ff5663; font-size: 11px; }
+.vl-incident-card { display: block; padding: 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; background: rgba(255,255,255,.035); transition: .18s ease; }
+.vl-incident-card:hover { border-color: rgba(94,162,255,.65); background: rgba(29,107,255,.12); }
+.vl-incident-card strong { display: block; color: rgba(255,255,255,.88); font-size: 12px; text-transform: capitalize; }
+.vl-incident-card time { color: rgba(255,255,255,.38); font-size: 10px; white-space: nowrap; }
+.vl-incident-glyph { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: currentColor; color: #fff !important; font-size: 16px; font-weight: 800; filter: saturate(1.5); }
+.vl-incident-glyph::first-letter { color: #fff; }
+.vl-command-badge { display: inline-flex; border-radius: 5px; padding: 3px 7px; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
+.vl-command-badge.red { color: #ff9da5; background: rgba(255,77,90,.17); }.vl-command-badge.orange { color: #ffc078; background: rgba(255,159,67,.17); }.vl-command-badge.blue { color: #9ac4ff; background: rgba(29,107,255,.2); }
+.vl-command-map-wrap { position: relative; min-height: 670px; background: #111b26; }
+.vl-command-map { height: 100%; width: 100%; border-radius: 0; background: #162332; }
+.vl-map-overlay-top { position: absolute; z-index: 500; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; }
+.vl-map-overlay-top > * { pointer-events: auto; }
+.vl-live-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(66,211,146,.3); border-radius: 7px; color: #b7f6d8; background: rgba(5,15,20,.8); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.vl-map-layer-btn { background: rgba(5,12,22,.86); }
+.vl-map-legend { position: absolute; z-index: 500; left: 16px; bottom: 14px; display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 7px; background: rgba(5,12,22,.85); font-size: 10px; }
+.vl-map-legend i { width: 7px; height: 7px; border-radius: 50%; }.vl-map-legend i.red { background: #ff4d5a; }.vl-map-legend i.orange { background: #ff9f43; }
+.vl-command-right-section { border-bottom: 1px solid rgba(255,255,255,.08); }
+.vl-intel-card { min-height: 81px; display: flex; flex-direction: column; gap: 3px; padding: 9px; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; color: #fff; background: rgba(255,255,255,.025); }
+.vl-intel-card span { color: rgba(255,255,255,.55); font-size: 9px; }.vl-intel-card strong { font-size: 13px; }.vl-intel-card small { color: rgba(255,255,255,.35); font-size: 8px; }.vl-intel-card.blue { border-color: rgba(94,162,255,.42); color: #8fc0ff; }.vl-intel-card.red { border-color: rgba(255,77,90,.42); color: #ff8d98; }.vl-intel-card.yellow { border-color: rgba(245,197,66,.42); color: #f5d86e; }.vl-intel-card.slate { border-color: rgba(255,255,255,.16); color: #b9c7d8; }
+.vl-responder-row { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.75); font-size: 11px; }.vl-responder-avatar { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; font-size: 10px; font-weight: 700; }.vl-responder-avatar.green { background: rgba(66,211,146,.2); color: #63e8a8; }.vl-responder-avatar.blue { background: rgba(94,162,255,.2); color: #8fc0ff; }.vl-responder-avatar.orange { background: rgba(255,159,67,.2); color: #ffc078; }.vl-responder-row em { padding: 3px 5px; border-radius: 4px; font-size: 8px; font-style: normal; }.vl-responder-row em.green { color: #63e8a8; background: rgba(66,211,146,.12); }.vl-responder-row em.blue { color: #8fc0ff; background: rgba(94,162,255,.12); }.vl-responder-row em.orange { color: #ffc078; background: rgba(255,159,67,.12); }
+.vl-dispatch-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; margin-top: 10px; padding: 9px; border-radius: 7px; background: #38ad52; color: #fff; font-size: 11px; font-weight: 600; }
+.vl-ai-recommendation { padding: 10px; border: 1px solid rgba(193,140,255,.2); border-radius: 7px; color: rgba(255,255,255,.66); background: rgba(193,140,255,.06); font-size: 10px; line-height: 1.45; }.vl-ai-recommendation span { display: block; margin-top: 6px; color: #c18cff; font-weight: 600; }
+@media (max-width: 1100px) { .vl-command-grid { grid-template-columns: 210px minmax(0, 1fr); }.vl-command-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); border-left: 0; border-top: 1px solid rgba(255,255,255,.08); }.vl-command-right-section { border-bottom: 0; border-right: 1px solid rgba(255,255,255,.08); } }
+@media (max-width: 700px) { .vl-command-shell { margin: -8px; border-radius: 0; }.vl-command-grid { display: flex; flex-direction: column; }.vl-command-incidents { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); max-height: 260px; overflow-y: auto; }.vl-command-map-wrap { min-height: 440px; order: -1; }.vl-command-right { display: block; }.vl-command-right-section { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.08); }.vl-command-topbar { padding: 12px; }.vl-command-toolbar { padding: 10px 12px; align-items: flex-start; flex-direction: column; } }
 
 @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
