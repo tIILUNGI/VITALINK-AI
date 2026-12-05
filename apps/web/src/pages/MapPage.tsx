@@ -1,10 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import { Activity, AlertTriangle, CloudRain, Layers3, LocateFixed, Radio, Send, ShieldAlert, Siren, Thermometer, Wind, X } from "lucide-react";
 import { get } from "../services/api";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "../i18n/useI18n";
 
 const severityColors: Record<string, string> = {
@@ -34,6 +34,9 @@ function timeSince(date: string | undefined, lang: string) {
 
 export default function MapPage() {
   const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  const [commandMode, setCommandMode] = useState<"normal" | "alert" | "evacuation">("alert");
+  const [satellite, setSatellite] = useState(true);
   const { data, isLoading } = useQuery({ queryKey: ["twins"], queryFn: () => get<any>("/twins"), refetchInterval: 5000 });
   const twins = (data?.twins || []).filter((tw: any) => Number.isFinite(tw.latitude) && Number.isFinite(tw.longitude));
   const center: [number, number] = twins.length ? [twins[0].latitude, twins[0].longitude] : [-8.8383, 13.2344];
@@ -44,7 +47,14 @@ export default function MapPage() {
     ? { command: "Comando Unificado", active: "Incidentes ativos", layers: "Camadas", live: "AO VIVO", weather: "Meteorologia e risco", responders: "Equipas de resposta", ai: "Recomendações de IA", dispatch: "Despachar recurso mais próximo", rainfall: "Precipitação", flood: "Risco de cheia", wind: "Rajada de vento", heat: "Índice de calor", landslide: "Deslizamento", storm: "Célula de tempestade", units: "unidades disponíveis", deploying: "em operação", alert: "Alerta operacional" }
     : { command: "Unified Command", active: "Active incidents", layers: "Layers", live: "LIVE", weather: "Weather & hazard intelligence", responders: "Response teams", ai: "AI recommendations", dispatch: "Dispatch nearest resource", rainfall: "Rainfall", flood: "Flood risk", wind: "Wind gust", heat: "Heat index", landslide: "Landslide", storm: "Storm cell", units: "units available", deploying: "deployed", alert: "Operational alert" };
 
-  const incidentCards = useMemo(() => twins.slice(0, 6), [twins]);
+  const incidentCards = useMemo(() => {
+    const filtered = commandMode === "alert"
+      ? twins.filter((tw: any) => ["CRITICAL", "HIGH"].includes(tw.severity))
+      : commandMode === "evacuation"
+        ? twins.filter((tw: any) => ["FLOOD", "WEATHER_ALERT"].includes(tw.type))
+        : twins;
+    return filtered.slice(0, 6);
+  }, [twins, commandMode]);
   const responderRows = [
     { name: lang === "pt" ? "Ambulância Alfa" : "Ambulance Alpha", state: lang === "pt" ? "disponível" : "available", tone: "green", icon: "A" },
     { name: lang === "pt" ? "Proteção Civil Bravo" : "Civil Protection Bravo", state: labels.deploying, tone: "blue", icon: "P" },
@@ -71,13 +81,13 @@ export default function MapPage() {
       <div className="vl-command-toolbar">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span className="text-[13px] font-semibold text-white whitespace-nowrap">{labels.command}</span>
-          <button className="vl-command-tab">{lang === "pt" ? "Normal" : "Normal"}</button>
-          <button className="vl-command-tab active">{labels.alert}</button>
-          <button className="vl-command-tab">{lang === "pt" ? "Evacuação" : "Evacuation"}</button>
+          <button onClick={() => setCommandMode("normal")} className={`vl-command-tab ${commandMode === "normal" ? "active" : ""}`}>{lang === "pt" ? "Normal" : "Normal"}</button>
+          <button onClick={() => setCommandMode("alert")} className={`vl-command-tab ${commandMode === "alert" ? "active" : ""}`}>{labels.alert}</button>
+          <button onClick={() => setCommandMode("evacuation")} className={`vl-command-tab ${commandMode === "evacuation" ? "active" : ""}`}>{lang === "pt" ? "Evacuação" : "Evacuation"}</button>
         </div>
         <div className="flex items-center gap-2">
-          <button className="vl-command-action hidden sm:inline-flex"><Radio size={14} /> {lang === "pt" ? "Adicionar incidente" : "Add incident"}</button>
-          <button className="vl-command-action hidden sm:inline-flex"><Siren size={14} /> {lang === "pt" ? "Enviar alerta" : "Send alert"}</button>
+          <button onClick={() => navigate("/app/intake")} className="vl-command-action hidden sm:inline-flex"><Radio size={14} /> {lang === "pt" ? "Adicionar incidente" : "Add incident"}</button>
+          <button onClick={() => navigate("/app/actions")} className="vl-command-action hidden sm:inline-flex"><Siren size={14} /> {lang === "pt" ? "Enviar alerta" : "Send alert"}</button>
           <span className="text-[11px] text-white/45 tabular-nums">{new Date().toLocaleTimeString(lang === "pt" ? "pt-PT" : "en-US", { hour: "2-digit", minute: "2-digit" })}</span>
         </div>
       </div>
@@ -105,10 +115,10 @@ export default function MapPage() {
         <div className="vl-command-map-wrap">
           <div className="vl-map-overlay-top">
             <span className="vl-live-chip"><span /> {labels.live}</span>
-            <button className="vl-map-layer-btn"><Layers3 size={14} /> {labels.layers}</button>
+            <button onClick={() => setSatellite((value) => !value)} className="vl-map-layer-btn"><Layers3 size={14} /> {satellite ? labels.layers : (lang === "pt" ? "Mapa base" : "Base map")}</button>
           </div>
           <MapContainer center={center} zoom={12} zoomControl={false} className="vl-command-map">
-            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Tiles &copy; Esri" />
+            <TileLayer url={satellite ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution={satellite ? "Tiles &copy; Esri" : "&copy; OpenStreetMap contributors"} />
             <ZoomControl position="topright" />
             {twins.map((tw: any) => (
               <Marker key={tw.id} position={[tw.latitude, tw.longitude]} icon={markerIcon(tw.severity, tw.type)}>
@@ -143,14 +153,14 @@ export default function MapPage() {
             <div className="vl-command-panel-title"><span><Radio size={14} className="text-[#42d392]" /> {labels.responders}</span><b className="text-[#42d392]">{responderRows.length} {labels.units}</b></div>
             <div className="p-3 space-y-2">
               {responderRows.map((row) => <div key={row.name} className="vl-responder-row"><span className={`vl-responder-avatar ${row.tone}`}>{row.icon}</span><span className="flex-1 min-w-0 truncate">{row.name}</span><em className={row.tone}>{row.state}</em></div>)}
-              <button className="vl-dispatch-btn"><Send size={14} /> {labels.dispatch}</button>
+              <button onClick={() => navigate("/app/actions")} className="vl-dispatch-btn"><Send size={14} /> {labels.dispatch}</button>
             </div>
           </div>
           <div className="vl-command-right-section">
             <div className="vl-command-panel-title"><span><ShieldAlert size={14} className="text-[#c18cff]" /> {labels.ai}</span><button aria-label={lang === "pt" ? "Fechar recomendações" : "Close recommendations"}><X size={14} /></button></div>
             <div className="p-3 space-y-2">
-              <div className="vl-ai-recommendation">{lang === "pt" ? "Recomenda-se verificar os incidentes críticos na área de Luanda." : "Review critical incidents in the Luanda area is recommended."}<span>› {lang === "pt" ? "Abrir alerta" : "Issue alert"}</span></div>
-              <div className="vl-ai-recommendation">{lang === "pt" ? "Despachar a equipa mais próxima para o incidente prioritário." : "Dispatch the nearest team to the priority incident."}<span>› {lang === "pt" ? "Ver ação" : "View action"}</span></div>
+              <Link to="/app/actions" className="vl-ai-recommendation">{lang === "pt" ? "Recomenda-se verificar os incidentes críticos na área de Luanda." : "Review critical incidents in the Luanda area is recommended."}<span>› {lang === "pt" ? "Abrir alerta" : "Issue alert"}</span></Link>
+              <Link to="/app/actions" className="vl-ai-recommendation">{lang === "pt" ? "Despachar a equipa mais próxima para o incidente prioritário." : "Dispatch the nearest team to the priority incident."}<span>› {lang === "pt" ? "Ver ação" : "View action"}</span></Link>
             </div>
           </div>
         </aside>

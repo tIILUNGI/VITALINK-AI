@@ -64,8 +64,8 @@ export default function DashboardPage() {
   const tooltipStyle = { borderRadius: 12, border: "1px solid rgba(17,19,24,0.12)", boxShadow: "0 12px 30px -12px rgba(17,19,24,.25)", fontSize: 12 };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+    <div className="vl-analytics-shell">
+      <div className="vl-analytics-heading">
         <div>
           <div className="vl-kicker">{t("dash.kicker")}</div>
           <h1 className="mt-3 vl-app-title">{t("dash.title")}</h1>
@@ -79,9 +79,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="vl-analytics-kpis">
         {kpis.map(k => (
-          <div key={k.l} className="vl-kpi">
+          <div key={k.l} className="vl-analytics-kpi">
             <div className="flex items-start justify-between gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#111318]/40">{k.l}</span>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1d6bff]/10 text-[#1d6bff]"><k.icon size={15} /></span>
@@ -91,9 +91,9 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid xl:grid-cols-3 gap-6">
-        <div className="vl-card xl:col-span-2">
-          <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("dash.chart.trend")}</h2><span className="text-[11px] text-[#111318]/40">{filteredSubs.length}</span></div>
+       <div className="grid xl:grid-cols-3 gap-5">
+         <div className="vl-analytics-card xl:col-span-2">
+           <div className="vl-analytics-card-header flex items-center justify-between"><h2 className="font-medium text-white">{t("dash.chart.trend")}</h2><span className="text-[11px] text-white/45">{filteredSubs.length}</span></div>
           <div className="p-5 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trend} margin={{top:10,right:10,left:-20,bottom:0}}>
@@ -108,8 +108,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="vl-card">
-          <div className="vl-card-header"><h2 className="font-medium text-[#111318]">{t("dash.chart.severity")}</h2></div>
+         <div className="vl-analytics-card">
+           <div className="vl-analytics-card-header"><h2 className="font-medium text-white">{t("dash.chart.severity")}</h2></div>
           <div className="p-5 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart role="img" aria-label={t("dash.chart.severity")}>
@@ -125,9 +125,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid xl:grid-cols-2 gap-6">
-        <div className="vl-card">
-          <div className="vl-card-header"><h2 className="font-medium text-[#111318]">{t("dash.chart.type")}</h2></div>
+       <div className="grid xl:grid-cols-2 gap-5">
+         <div className="vl-analytics-card">
+           <div className="vl-analytics-card-header"><h2 className="font-medium text-white">{t("dash.chart.type")}</h2></div>
           <div className="p-5 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byType} layout="vertical" margin={{top:0,right:16,left:8,bottom:0}} barSize={18}>
@@ -143,8 +143,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="vl-card">
-          <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.approvals")}</h2><Link to="/app/actions" className="text-[11px] text-[#1d6bff] hover:underline flex items-center gap-1">{t("common.open")} <ArrowRight size={12}/></Link></div>
+         <div className="vl-analytics-card">
+           <div className="vl-analytics-card-header flex items-center justify-between"><h2 className="font-medium text-white">{t("queue.approvals")}</h2><Link to="/app/actions" className="text-[11px] text-[#7fb3ff] hover:underline flex items-center gap-1">{t("common.open")} <ArrowRight size={12}/></Link></div>
           <div role="region" aria-label={t("queue.approvals")} tabIndex={0} className="divide-y divide-[#111318]/10 max-h-72 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6bff]">
             {pendingActions.length === 0 && <div className="p-5 text-sm text-[#111318]/45">{t("queue.emptyApprovals")}</div>}
             {pendingActions.slice(0,6).map((a:any)=>(
@@ -157,8 +157,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="vl-card">
-        <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.triage")}</h2><Link to="/app/submissions" className="text-[11px] text-[#1d6bff] hover:underline">{t("common.open")}</Link></div>
+       <div className="vl-analytics-card">
+         <div className="vl-analytics-card-header flex items-center justify-between"><h2 className="font-medium text-white">{t("queue.triage")}</h2><Link to="/app/submissions" className="text-[11px] text-[#7fb3ff] hover:underline">{t("common.open")}</Link></div>
         <div role="region" aria-label={t("queue.triage")} tabIndex={0} className="overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6bff]">
           <table className="vl-table"><thead><tr><th className="vl-th">{t("dash.table.submission")}</th><th className="vl-th">{t("dash.table.type")}</th><th className="vl-th">{t("dash.table.status")}</th><th className="vl-th">{t("dash.table.created")}</th></tr></thead>
             <tbody>
