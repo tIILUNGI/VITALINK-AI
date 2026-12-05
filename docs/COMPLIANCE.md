@@ -11,6 +11,7 @@ Este documento mapeia os parâmetros de avaliação do projeto para a implementa
 | Separação por módulos, rotas, middleware e serviços | Implementado |
 | Erros de validação devolvidos como HTTP 400 com detalhe por campo | `apps/api/src/middleware/error.ts` |
 | Testes unitários organizados por domínio | `apps/api/src/__tests__`, `apps/web/src/i18n/translations.test.ts` |
+| Build dos packages partilhados antes dos testes | Script `pretest` em `package.json` |
 | CI com instalação, geração Prisma, testes e build | `.github/workflows/ci.yml` |
 
 ## 2. Segurança
@@ -49,6 +50,8 @@ Executar:
 ```bash
 npm test
 ```
+
+O script `pretest` compila primeiro os packages `shared-types` e `validation`, garantindo que os testes funcionam numa clonagem limpa e em CI.
 
 Cobertura funcional dos testes:
 
@@ -89,9 +92,10 @@ O sistema cobre o percurso completo descrito no problema:
 
 | Requisito | Estado |
 |---|---|
-| Tamanho inferior a 10 MB | Verificado com `git count-objects -vH` |
+| Tamanho inferior a 10 MB | Clonagem limpa com **1,89 MB** no total e **0,63 MB** em `.git` |
 | Repositório público | `gh repo view --json visibility` devolve `PUBLIC` |
-| Uma única ramificação | Apenas `main` local e remota |
+| Uma única ramificação | Apenas `main`, local e remota |
+| CI | Workflow `CI` concluído com sucesso em `main` |
 
 Verificação:
 
@@ -100,6 +104,8 @@ git branch -a
 git ls-remote --heads origin
 git count-objects -vH
 gh repo view --json visibility,defaultBranchRef,diskUsage
+git clone --depth 1 https://github.com/tIILUNGI/VITALINK-AI.git /tmp/vitalink-check
+du -sh /tmp/vitalink-check
 ```
 
-Os vídeos narrativos são distribuídos como assets da release mais recente para manter o histórico Git abaixo do limite de 10 MB.
+Os vídeos narrativos (cerca de 14 MB) são distribuídos como assets da release `v1.0.0` e não fazem parte do histórico Git. Isto mantém o repositório muito abaixo do limite de 10 MB.
