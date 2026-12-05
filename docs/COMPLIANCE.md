@@ -63,7 +63,7 @@ Cobertura funcional dos testes:
 - Política de uploads e extensões seguras.
 - Paridade de chaves de tradução PT/EN e ausência de separadores com travessão.
 
-Resultado atual: **26 testes aprovados**.
+Resultado atual: **30 testes aprovados**.
 
 ## 5. Acessibilidade
 
@@ -88,7 +88,18 @@ O sistema cobre o percurso completo descrito no problema:
 4. **Coordenação**: gémeos digitais, ações, mapa, notificações e auditoria.
 5. **Transparência**: interface bilingue e documentação técnica.
 
-## 7. Restrições do repositório
+## 7. Deploy estático sem backend
+
+| Requisito | Implementação |
+|---|---|
+| Login em produção apenas com frontend | `apps/web/src/services/demo.ts` valida as credenciais demo e emite token local |
+| Dados operacionais | Sementes realistas de submissões, gémeos digitais, ações, notificações, auditoria e configurações |
+| Persistência | `localStorage` por browser; novos relatos aparecem no painel interno |
+| Deteção automática | `apps/web/src/services/api.ts` ativa o modo demo em hosts estáticos ou quando a API falha |
+| API real | Continua a ser preferida quando disponível (Docker/nginx ou `VITE_API_URL`) |
+| Rotas SPA | `vercel.json` na raiz e em `apps/web/` com rewrite para `index.html` |
+
+## 8. Restrições do repositório
 
 | Requisito | Estado |
 |---|---|

@@ -83,6 +83,18 @@ vitalink-ai/
 
 > O contentor da API executa `prisma db push` e o seed na inicialização.
 
+## Deploy apenas de frontend (Vercel/Netlify)
+
+O sistema pode ser publicado apenas como aplicação estática. Quando a API não está disponível, o frontend ativa automaticamente um **modo demo em browser** com dados realistas, autenticação local e persistência em `localStorage`. Isto permite avaliar login, painel, gémeos digitais, ações, mapa, auditoria, configurações e o portal público sem servidor.
+
+- Deteção automática em domínios estáticos (`*.vercel.app`, `*.netlify.app`, `*.pages.dev`, `*.github.io`) ou quando o pedido à API falha.
+- Credenciais de demonstração: `operator@vitalink.ai` / `demo1234` (também `admin@` e `institution@`).
+- Novos relatos submetidos em `/report` ficam visíveis no painel interno do mesmo browser.
+- A API real continua a ser usada sempre que está disponível (Docker/nginx ou `VITE_API_URL`).
+- Para forçar o modo demo: `VITE_DEMO_MODE=true` no build.
+
+O repositório inclui `vercel.json` na raiz e em `apps/web/` com rewrites de SPA, cobrindo projetos Vercel configurados na raiz do monorepo ou em `apps/web`.
+
 ## Desenvolvimento local
 
 ### Pré-requisitos
@@ -122,7 +134,7 @@ npm run dev
 
 ## Qualidade, segurança e testes
 
-- **Testes**: 26 testes unitários cobrindo autenticação, validação, fallback de IA, política de uploads e rate limiting. Executar com `npm test`.
+- **Testes**: 30 testes unitários cobrindo autenticação, validação, fallback de IA, política de uploads, rate limiting e o backend demo do frontend. Executar com `npm test`.
 - **Segurança**: cabeçalhos HTTP endurecidos, CORS restrito, rate limiting por IP, validação de payloads com Zod, RBAC, limites de upload, extensões geradas a partir do MIME type e segredo JWT obrigatório em produção.
 - **Acessibilidade**: navegação por teclado, skip link, landmarks, `aria-expanded`, labels associados, estados de foco visíveis e contraste reforçado.
 - **Eficiência**: code splitting por rota, chunks de vendor separados, compressão gzip e cache de assets no nginx, índices de base de dados.
