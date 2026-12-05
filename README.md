@@ -1,18 +1,29 @@
 # VITALINK AI
 
-**Inteligência Multimodal & Coordenação de Resposta Operacional**  
-*Multimodal Intelligence & Operational Response Coordination*
+**Inteligência Multimodal e Coordenação de Resposta Operacional**
+*Multimodal Intelligence and Operational Response Coordination*
 
-VITALINK AI é uma plataforma MVP para transformar relatos humanos não estruturados (texto, áudio, imagem, documento, localização) em inteligência operacional estruturada, verificável e acionável — representada por **Digital Twins** e suportada por fluxo humano de aprovação.
+VITALINK AI é um MVP que transforma relatos humanos não estruturados (texto, áudio, imagem, documento e localização) em inteligência operacional estruturada, verificável e acionável. Os casos são representados por **Digital Twins**, avaliados por um pipeline de IA com fallback determinístico e encaminhados através de um fluxo de aprovação humana.
 
-## Visão Geral
+## Alinhamento com o problema
 
-- **Portal público de relato** (`/report`): submissão sem autenticação, com formulário adaptativo por tipo (texto, áudio gravado/upload, imagem, documento, localização via mapa).
-- **Painel operacional interno** (`/app`): dashboard com KPIs e gráficos, intake, submissões, digital twins, ações, mapa, auditoria, configurações e perfil.
+| Necessidade | Implementação no sistema |
+|---|---|
+| Recolher sinais em múltiplos formatos | Portal público `/report` com texto, áudio, imagem, documento e localização |
+| Estruturar informação dispersa | Pipeline de IA com entidades, severidade, lacunas de informação e recomendações |
+| Evitar decisões automáticas de risco | Ações críticas exigem aprovação humana e são registadas em auditoria |
+| Coordenar instituições | Painel interno com submissões, gémeos digitais, ações, mapa e notificações |
+| Demonstrar proveniência | Evidências e inferências marcadas como `REPORTED`, `AI_INFERRED`, `VERIFIED` ou `HUMAN_CONFIRMED` |
+| Operar em PT e EN | Interface bilingue com traduções completas |
+
+## Funcionalidades
+
+- **Portal público de relato** (`/report`): submissão sem autenticação, com formulário adaptativo e uploads validados.
+- **Painel operacional** (`/app`): dashboard com KPIs e gráficos, intake, submissões, gémeos digitais, ações, mapa, auditoria, configurações e perfil.
 - **Pipeline de IA**: provider Gemini com abstração e fallback determinístico quando `GEMINI_API_KEY` não está configurada. Inferências são marcadas como `AI_INFERRED`.
-- **Human-in-the-loop**: ações críticas/recomendadas exigem aprovação humana antes de execução.
-- **Bilingue (PT/EN)**: alternância de idioma na interface.
-- **Tempo real**: atualizações via WebSocket para submissões, twins e ações.
+- **Human-in-the-loop**: ações críticas ou recomendadas exigem aprovação humana antes de execução.
+- **Autenticação completa**: login, criação de conta, recuperação e reposição de palavra-passe.
+- **Tempo real**: infraestrutura WebSocket para atualizações de submissões, gémeos digitais e ações.
 - **Auditoria**: trilha de auditoria para operações críticas.
 
 ## Stack
@@ -21,55 +32,63 @@ VITALINK AI é uma plataforma MVP para transformar relatos humanos não estrutur
 |---|---|
 | Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Leaflet, Recharts |
 | Backend | Node.js, TypeScript, Express, Zod, WebSocket, Multer, Prisma |
-| Dados/Infra | PostgreSQL + PostGIS, Redis, Docker Compose |
-| IA | Google Gemini (`@google/generative-ai`) + fallback determinístico |
+| Dados e infraestrutura | PostgreSQL + PostGIS, Redis, Docker Compose |
+| IA | Google Gemini (`@google/generative-ai`) com fallback determinístico |
 
-## Estrutura do Repositório
+## Estrutura do repositório
 
 ```text
 vitalink-ai/
   apps/
-    api/                 # API Express, Prisma, pipeline IA, WebSocket, uploads
+    api/                 # API Express, Prisma, pipeline de IA, WebSocket, uploads
     web/                 # Frontend React
   packages/
-    shared-types/        # Tipos compartilhados
-    validation/          # Schemas/validação compartilhada
-  docs/                  # Documentação
+    shared-types/        # Tipos partilhados
+    validation/          # Schemas de validação partilhados
+  docs/                  # Documentação técnica, pitch e política de segurança
   docker-compose.yml
   .env.example
 ```
 
-## Início Rápido (Docker)
+## Início rápido (Docker)
 
 ### Pré-requisitos
-- Docker Desktop / Docker Engine + Docker Compose
+
+- Docker Desktop ou Docker Engine com Docker Compose
 
 ### Passos
 
-1. Clonar e configurar ambiente:
+1. Clonar e configurar o ambiente:
+
    ```bash
    git clone https://github.com/tIILUNGI/VITALINK-AI.git
    cd VITALINK-AI
    cp .env.example .env
    ```
-2. (Opcional) Definir `GEMINI_API_KEY` no `.env`. Sem chave, o sistema usa fallback determinístico.
+
+2. Opcional: definir `GEMINI_API_KEY` no `.env`. Sem chave, o sistema usa o fallback determinístico.
+
 3. Subir a stack:
+
    ```bash
    docker compose up --build -d
    ```
-4. Acessar:
-   - **Web**: http://localhost:5173
-   - **Relato público**: http://localhost:5173/report
-   - **Login**: http://localhost:5173/login
-   - **API Health**: http://localhost:4000/health
 
-> O container da API executa `prisma db push` + seed na inicialização.
+4. Abrir:
 
-## Desenvolvimento Local
+   - Web: http://localhost:5173
+   - Relato público: http://localhost:5173/report
+   - Login: http://localhost:5173/login
+   - API health: http://localhost:4000/health
+
+> O contentor da API executa `prisma db push` e o seed na inicialização.
+
+## Desenvolvimento local
 
 ### Pré-requisitos
+
 - Node.js 20+
-- PostgreSQL 16 + PostGIS (ou usar Postgres/Redis via Docker)
+- PostgreSQL 16 + PostGIS (ou PostgreSQL e Redis via Docker)
 
 ### Setup
 
@@ -82,41 +101,64 @@ npm run db:seed
 npm run dev
 ```
 
-## Credenciais de Demonstração
+## Credenciais de demonstração
 
-| Perfil | Email | Password |
+| Perfil | Email | Palavra-passe |
 |---|---|---|
 | Admin | `admin@vitalink.ai` | `demo1234` |
 | Operator | `operator@vitalink.ai` | `demo1234` |
 | Institution | `institution@vitalink.ai` | `demo1234` |
 
-## Cenários de Demonstração
+## Scripts
 
-### 1) Emergência Médica
-- Submeter relato de emergência (texto/áudio/localização).
-- Esperado: classificação crítica, Digital Twin de incidente, recomendações de ação, aprovação humana obrigatória.
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | API e web em modo de desenvolvimento |
+| `npm run build` | Build de packages, API e web |
+| `npm test` | Testes unitários da API e da web |
+| `npm run db:generate` | Geração do cliente Prisma |
+| `npm run db:push` | Sincronização do schema com a base de dados |
+| `npm run db:seed` | Dados de demonstração |
 
-### 2) Inundação / Desastre Natural
-- Submeter relatos correlacionados com localização.
-- Esperado: correlação de evidências, avaliação de risco, ação recomendada para coordenação/proteção civil.
+## Qualidade, segurança e testes
 
-### 3) Assistência Social
-- Submeter pedido de apoio com dados incompletos.
-- Esperado: caso estruturado, flags de informação em falta, encaminhamento para serviço social, acompanhamento por estado.
+- **Testes**: 26 testes unitários cobrindo autenticação, validação, fallback de IA, política de uploads e rate limiting. Executar com `npm test`.
+- **Segurança**: cabeçalhos HTTP endurecidos, CORS restrito, rate limiting por IP, validação de payloads com Zod, RBAC, limites de upload, extensões geradas a partir do MIME type e segredo JWT obrigatório em produção.
+- **Acessibilidade**: navegação por teclado, skip link, landmarks, `aria-expanded`, labels associados, estados de foco visíveis e contraste reforçado.
+- **Eficiência**: code splitting por rota, chunks de vendor separados, compressão gzip e cache de assets no nginx, índices de base de dados.
+- **Qualidade de código**: TypeScript estrito, build de produção sem erros e revisão de dependências.
+- **CI**: workflow em `.github/workflows/ci.yml` que instala, gera o cliente Prisma, executa testes e compila.
 
-## Principais Rotas da API
+Detalhe dos controlos e evidências: [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) e [`docs/SECURITY.md`](docs/SECURITY.md).
 
-### Auth
+## Documentação e entregáveis
+
+- [Documento técnico (PDF)](docs/DOCUMENTO_TECNICO.pdf)
+- [Pitch (PDF)](docs/PITCH.pdf) e [Pitch (PPTX)](docs/PITCH.pptx)
+- Vídeos explicativos narrados, disponíveis na [última release](https://github.com/tIILUNGI/VITALINK-AI/releases/latest):
+  - `vitalink-explicativo-pt.mp4`
+  - `vitalink-explicativo-en.mp4`
+  - `vitalink-demo.mp4`
+
+## Principais rotas da API
+
+### Autenticação
+
 - `POST /api/v1/auth/login`
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/forgot-password`
+- `POST /api/v1/auth/reset-password`
 - `GET /api/v1/auth/me`
 - `PATCH /api/v1/auth/profile` (multipart, avatar)
 
 ### Submissões
+
 - `POST /api/v1/submissions` (autenticado, multipart)
 - `POST /api/v1/submissions/public` (público, sem autenticação)
 - `GET /api/v1/submissions`
 
 ### Operação
+
 - `GET /api/v1/dashboard`
 - `GET /api/v1/twins`, `GET /api/v1/twins/:id`
 - `GET /api/v1/actions`, `POST /api/v1/actions/:id/approve`
@@ -124,22 +166,22 @@ npm run dev
 - `GET /api/v1/settings`, `PUT /api/v1/settings`
 - `GET /api/v1/audit-logs`
 
-## Segurança e IA Responsável
+## Segurança e IA responsável
 
 - Inferências de IA são marcadas como **`AI_INFERRED`** e não são tratadas como verdade verificada automaticamente.
 - Ações críticas exigem **aprovação humana**.
 - Controlo de acesso por papéis (RBAC) em rotas sensíveis.
 - Registo de auditoria para operações críticas.
-- Não usar este MVP para diagnóstico médico autônomo, elegibilidade automática de benefícios ou despacho de emergência sem aprovação.
+- Não usar este MVP para diagnóstico médico autónomo, elegibilidade automática de benefícios ou despacho de emergência sem aprovação.
 
-## Limitações Conhecidas (MVP)
+## Limitações conhecidas (MVP)
 
-- Qualidade de extração multimodal depende do modelo/chave Gemini; fallback é determinístico/regras.
-- Deteção de duplicados é heurística.
-- OCR/transcrição completos podem ser expandidos com conectores de produção.
-- Autenticação é JWT de demonstração; produção deve incluir refresh tokens, SSO/MFA e gestão de segredos.
-- Armazenamento local de uploads; em produção usar object storage.
+- A qualidade da extração multimodal depende do modelo e da chave Gemini; o fallback é determinístico e baseado em regras.
+- A deteção de duplicados é heurística.
+- OCR e transcrição completos podem ser expandidos com conectores de produção.
+- A autenticação usa JWT de demonstração; produção deve incluir refresh tokens, SSO/MFA e gestão de segredos.
+- Os uploads usam armazenamento local; em produção deve ser usado object storage.
 
 ## Licença
 
-A definir pelo proprietário do repositório.
+MIT. Ver [`LICENSE`](LICENSE).

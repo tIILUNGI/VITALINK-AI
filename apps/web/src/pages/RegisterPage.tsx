@@ -36,7 +36,7 @@ export default function RegisterPage() {
       </div>
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 py-6 sm:px-8">
         <header className="flex items-center justify-between">
-          <Link to="/" aria-label="VITALINK AI"><BrandLogo dark /></Link>
+          <Link to="/"><BrandLogo dark /></Link>
           <div className="flex items-center gap-3">
             <LanguageToggle dark />
             <Link to="/login" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-[12px] text-white/70 transition hover:bg-white/[0.1] hover:text-white">
@@ -71,12 +71,12 @@ export default function RegisterPage() {
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#111318]/50">{t("register.desc")}</p>
 
               <form onSubmit={submit} className="mt-7 space-y-4">
-                <div><label className="vl-label">{t("register.name")}</label><input className="vl-input" value={name} onChange={e => setName(e.target.value)} required /></div>
-                <div><label className="vl-label">{t("register.email")}</label><input type="email" autoComplete="email" className="vl-input" value={email} onChange={e => setEmail(e.target.value)} required /></div>
-                <div><label className="vl-label">{t("register.password")}</label><input type="password" autoComplete="new-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} /></div>
-                <div><label className="vl-label">{t("register.confirm")}</label><input type="password" autoComplete="new-password" className="vl-input" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={8} /></div>
-                {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{error}</div>}
-                <button disabled={loading} className="vl-btn-primary w-full">{loading ? t("register.loading") : t("register.submit")}</button>
+                <div><label htmlFor="register-name" className="vl-label">{t("register.name")}</label><input id="register-name" name="name" autoComplete="name" className="vl-input" value={name} onChange={e => setName(e.target.value)} required minLength={2} /></div>
+                <div><label htmlFor="register-email" className="vl-label">{t("register.email")}</label><input id="register-email" name="email" type="email" autoComplete="email" className="vl-input" value={email} onChange={e => setEmail(e.target.value)} required /></div>
+                <div><label htmlFor="register-password" className="vl-label">{t("register.password")}</label><input id="register-password" name="password" type="password" autoComplete="new-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} aria-describedby="register-password-hint" /><span id="register-password-hint" className="mt-1 block text-[10px] text-[#111318]/50">{t("register.passwordHint")}</span></div>
+                <div><label htmlFor="register-confirm" className="vl-label">{t("register.confirm")}</label><input id="register-confirm" name="confirmPassword" type="password" autoComplete="new-password" className="vl-input" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={8} /></div>
+                {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{error}</div>}
+                <button type="submit" disabled={loading} className="vl-btn-primary w-full disabled:opacity-60">{loading ? t("register.loading") : t("register.submit")}</button>
               </form>
 
               <div className="mt-6 text-[12px] text-[#111318]/50">

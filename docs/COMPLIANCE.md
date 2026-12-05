@@ -1,0 +1,105 @@
+# Conformidade e evidências
+
+Este documento mapeia os parâmetros de avaliação do projeto para a implementação e para comandos de verificação reproduzíveis.
+
+## 1. Qualidade do código
+
+| Evidência | Estado |
+|---|---|
+| TypeScript estrito em API, web e packages | Implementado |
+| Build de produção sem erros | `npm run build` |
+| Separação por módulos, rotas, middleware e serviços | Implementado |
+| Erros de validação devolvidos como HTTP 400 com detalhe por campo | `apps/api/src/middleware/error.ts` |
+| Testes unitários organizados por domínio | `apps/api/src/__tests__`, `apps/web/src/i18n/translations.test.ts` |
+| CI com instalação, geração Prisma, testes e build | `.github/workflows/ci.yml` |
+
+## 2. Segurança
+
+| Controlo | Implementação |
+|---|---|
+| Cabeçalhos HTTP | `apps/api/src/middleware/security.ts` e `apps/web/nginx.conf` |
+| CORS restrito | `apps/api/src/app.ts` com origem configurável |
+| Rate limiting | Limites globais e específicos em login, registo, recuperação e relato público |
+| Validação de entrada | Schemas Zod em `packages/validation` |
+| Autenticação e autorização | JWT e RBAC em `apps/api/src/middleware/auth.ts` |
+| Segredo JWT | Obrigatório com pelo menos 32 caracteres em produção |
+| Uploads | MIME types permitidos, extensões geradas pelo servidor, limites de tamanho |
+| Palavras-passe | bcrypt com custo 10 |
+| Reset de palavra-passe | Token aleatório com hash SHA-256, validade de 1 hora e uso único |
+| Auditoria | Registo de operações críticas em `AuditLog` |
+| Erros internos | Mensagem genérica em produção para respostas 500 |
+
+Política detalhada: [`SECURITY.md`](SECURITY.md).
+
+## 3. Eficiência
+
+| Medida | Implementação |
+|---|---|
+| Code splitting | Rotas carregadas com `React.lazy` e `Suspense` |
+| Chunks de vendor | React, queries, gráficos e mapas separados em `apps/web/vite.config.ts` |
+| Compressão | gzip no nginx |
+| Cache | Assets com `Cache-Control` de 1 ano |
+| Consultas | Índices Prisma em submissões, notificações, auditoria, ações e gémeos digitais |
+| Uploads | Limite por ficheiro e número máximo de ficheiros por submissão |
+
+## 4. Testes
+
+Executar:
+
+```bash
+npm test
+```
+
+Cobertura funcional dos testes:
+
+- Hash e verificação de palavras-passe.
+- Assinatura e validação de tokens JWT.
+- Schemas de login, registo, reset, submissões, ações e estados.
+- Classificação e recomendações do fallback de IA.
+- Cabeçalhos de segurança e rate limiting.
+- Política de uploads e extensões seguras.
+- Paridade de chaves de tradução PT/EN e ausência de separadores com travessão.
+
+Resultado atual: **26 testes aprovados**.
+
+## 5. Acessibilidade
+
+| Medida | Implementação |
+|---|---|
+| Skip link | `Layout.tsx` |
+| Landmarks | `header`, `nav`, `main`, `footer` |
+| Navegação por teclado | Estados `focus-visible` e fecho do menu com `Escape` |
+| Menu móvel | `aria-expanded`, `aria-controls` e overlay com rótulo |
+| Formulários | Labels associados, `aria-invalid`, `aria-describedby` e mensagens com `role="alert"` |
+| Idioma | Botões PT/EN com `aria-pressed` |
+| Contraste | Texto secundário reforçado no shell interno |
+| Movimento | Transições curtas e sem animações automáticas obrigatórias |
+
+## 6. Alinhamento com a declaração do problema
+
+O sistema cobre o percurso completo descrito no problema:
+
+1. **Recolha multimodal**: portal público com texto, áudio, imagem, documento e localização.
+2. **Estruturação**: pipeline de IA que produz tipo de incidente, severidade, entidades, lacunas e recomendações.
+3. **Verificação**: proveniência explícita e aprovação humana.
+4. **Coordenação**: gémeos digitais, ações, mapa, notificações e auditoria.
+5. **Transparência**: interface bilingue e documentação técnica.
+
+## 7. Restrições do repositório
+
+| Requisito | Estado |
+|---|---|
+| Tamanho inferior a 10 MB | Verificado com `git count-objects -vH` |
+| Repositório público | `gh repo view --json visibility` devolve `PUBLIC` |
+| Uma única ramificação | Apenas `main` local e remota |
+
+Verificação:
+
+```bash
+git branch -a
+git ls-remote --heads origin
+git count-objects -vH
+gh repo view --json visibility,defaultBranchRef,diskUsage
+```
+
+Os vídeos narrativos são distribuídos como assets da release mais recente para manter o histórico Git abaixo do limite de 10 MB.

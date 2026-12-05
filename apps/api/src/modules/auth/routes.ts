@@ -13,17 +13,28 @@ import { requireAuth } from "../../middleware/auth";
 import { env } from "../../config/env";
 import { audit } from "../../shared/audit";
 import { sendPasswordResetEmail } from "../../shared/mailer";
+import { avatarExtension, avatarFileFilter } from "../../shared/uploads";
+import { rateLimit } from "../../middleware/security";
+
+const loginLimit = rateLimit({ keyPrefix: "auth-login", windowMs: 10 * 60 * 1000, max: 10 });
+const registerLimit = rateLimit({ keyPrefix: "auth-register", windowMs: 60 * 60 * 1000, max: 5 });
+const forgotLimit = rateLimit({ keyPrefix: "auth-forgot", windowMs: 60 * 60 * 1000, max: 5 });
+const resetLimit = rateLimit({ keyPrefix: "auth-reset", windowMs: 60 * 60 * 1000, max: 10 });
 
 fs.mkdirSync(env.storageLocalPath, { recursive: true });
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, env.storageLocalPath),
-  filename: (_req, file, cb) => cb(null, `avatar-${uuid()}${path.extname(file.originalname || "")}`)
+  filename: (_req, file, cb) => cb(null, `avatar-${uuid()}${avatarExtension(file.mimetype)}`)
 });
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: avatarFileFilter
+});
 
 export const authRouter = Router();
 
-authRouter.post("/login", asyncHandler(async (req, res) => {
+authRouter.post("/login", loginLimit, asyncHandler(async (req, res) => {
   const input = loginSchema.parse(req.body);
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   if (!user || !(await verifyPassword(input.password, user.passwordHash))) {
@@ -49,7 +60,7 @@ authRouter.patch("/profile", requireAuth, upload.single("avatar"), asyncHandler(
   res.json({ user });
 }));
 
-authRouter.post("/register", asyncHandler(async (req, res) => {
+authRouter.post("/register", registerLimit, asyncHandler(async (req, res) => {
   const input = registerSchema.parse(req.body);
   const email = input.email.toLowerCase().trim();
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -64,7 +75,7 @@ authRouter.post("/register", asyncHandler(async (req, res) => {
   res.status(201).json({ token, user });
 }));
 
-authRouter.post("/forgot-password", asyncHandler(async (req, res) => {
+authRouter.post("/forgot-password", forgotLimit, asyncHandler(async (req, res) => {
   const input = forgotPasswordSchema.parse(req.body);
   const email = input.email.toLowerCase().trim();
   const generic = { ok: true, message: "If an account exists for this email, a reset link has been sent." };
@@ -89,7 +100,7 @@ authRouter.post("/forgot-password", asyncHandler(async (req, res) => {
   return res.json({ ...generic, ...(mail.devResetUrl ? { devResetUrl: mail.devResetUrl } : {}) });
 }));
 
-authRouter.post("/reset-password", asyncHandler(async (req, res) => {
+authRouter.post("/reset-password", resetLimit, asyncHandler(async (req, res) => {
   const input = resetPasswordSchema.parse(req.body);
   const tokenHash = crypto.createHash("sha256").update(input.token).digest("hex");
   const record = await prisma.passwordResetToken.findUnique({ where: { tokenHash }, include: { user: true } });

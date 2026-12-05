@@ -8,8 +8,22 @@ interface AuthState {
   logout: () => void;
 }
 
-const stored = localStorage.getItem("vitalink_auth");
-const initial = stored ? JSON.parse(stored) : { token: null, user: null };
+function readStoredAuth(): Pick<AuthState, "token" | "user"> {
+  try {
+    const stored = localStorage.getItem("vitalink_auth");
+    if (!stored) return { token: null, user: null };
+    const parsed = JSON.parse(stored);
+    return {
+      token: typeof parsed?.token === "string" ? parsed.token : null,
+      user: parsed?.user ?? null,
+    };
+  } catch {
+    localStorage.removeItem("vitalink_auth");
+    return { token: null, user: null };
+  }
+}
+
+const initial = readStoredAuth();
 
 export const useAuthStore = create<AuthState>((set) => ({
   token: initial.token,

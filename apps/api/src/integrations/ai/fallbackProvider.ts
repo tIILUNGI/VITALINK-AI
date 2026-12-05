@@ -20,7 +20,7 @@ export class FallbackProvider implements AIProvider {
     if (includesAny(text, ["assist", "benef", "família", "family", "documento", "subsid", "abrigo", "alimenta"])) incidentType = "SOCIAL_ASSISTANCE";
 
     const severity: AIAnalysisResult["severity"] =
-      includesAny(text, ["crític", "critical", "grave", "severe", "inconsciente", "desaparecid", "vida"]) ? "CRITICAL" :
+      includesAny(text, ["crític", "critical", "grave", "severe", "inconsciente", "unconscious", "desaparecid", "missing", "vida", "life-threatening"]) ? "CRITICAL" :
       includesAny(text, ["urgente", "alto", "high", "ferido", "flood", "inund"]) ? "HIGH" :
       includesAny(text, ["moderad", "medium", "assist", "necessidade"]) ? "MEDIUM" : "LOW";
 

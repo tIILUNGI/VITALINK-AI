@@ -41,7 +41,7 @@ html { scroll-behavior: smooth; }
     border: 1px solid rgba(17, 19, 24, 0.16);
     color: #111318;
   }
-  .vl-input::placeholder { color: rgba(17, 19, 24, 0.35); }
+  .vl-input::placeholder { color: rgba(17, 19, 24, 0.55); }
   .vl-input:focus { border-color: #1d6bff; box-shadow: 0 0 0 3px rgba(29, 107, 255, 0.13); }
   .vl-btn-primary {
     @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-medium text-white transition disabled:opacity-50;
@@ -58,7 +58,7 @@ html { scroll-behavior: smooth; }
   .vl-table { @apply w-full text-sm; }
   .vl-th {
     @apply px-5 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.16em];
-    color: rgba(17, 19, 24, 0.42);
+    color: rgba(17, 19, 24, 0.62);
     background: #f7f6f1;
     border-bottom: 1px solid rgba(17, 19, 24, 0.08);
   }
@@ -69,14 +69,39 @@ html { scroll-behavior: smooth; }
   }
   .vl-kicker {
     @apply flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.22em];
-    color: rgba(17, 19, 24, 0.42);
+    color: rgba(17, 19, 24, 0.62);
   }
   .vl-kicker::before { content: ""; width: 22px; height: 1px; background: #1d6bff; }
-  .vl-kicker-dark { color: rgba(255, 255, 255, 0.42); }
+  .vl-kicker-dark { color: rgba(255, 255, 255, 0.62); }
   .vl-app-title { @apply text-[28px] font-semibold tracking-[-0.035em]; color: #111318; }
   .vl-serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; }
   .vl-surface-dark {
     background: #05070d;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
+}
+
+/* Accessibility: keep muted text above WCAG AA contrast thresholds */
+.text-white\/25,
+.text-white\/30,
+.text-white\/35,
+.text-white\/40,
+.text-white\/45,
+.text-white\/50,
+.text-white\/55 {
+  color: rgb(255 255 255 / 0.62) !important;
+}
+
+.text-\[\#111318\]\/25,
+.text-\[\#111318\]\/30,
+.text-\[\#111318\]\/35,
+.text-\[\#111318\]\/40,
+.text-\[\#111318\]\/45,
+.text-\[\#111318\]\/50,
+.text-\[\#111318\]\/55 {
+  color: rgb(17 19 24 / 0.68) !important;
+}
+
+.text-\[\#1d6bff\] {
+  color: #1557cc !important;
 }

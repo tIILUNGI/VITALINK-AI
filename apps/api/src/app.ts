@@ -1,8 +1,8 @@
 import express from "express";
 import cors from "cors";
-import path from "path";
 import { env } from "./config/env";
 import { errorHandler } from "./middleware/error";
+import { rateLimit, securityHeaders } from "./middleware/security";
 import { authRouter } from "./modules/auth/routes";
 import { dashboardRouter } from "./modules/dashboard/routes";
 import { submissionsRouter } from "./modules/submissions/routes";
@@ -19,14 +19,25 @@ import { ensureStorage } from "./integrations/storage/localStorage";
 ensureStorage();
 
 export const app = express();
-app.use(cors({ origin: env.webOrigin, credentials: true }));
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
-app.use("/uploads", express.static(env.storageLocalPath));
+
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(securityHeaders);
+app.use(cors({
+  origin: env.webOrigin.split(",").map((origin) => origin.trim()).filter(Boolean),
+  credentials: true,
+  methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  maxAge: 86400,
+}));
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+app.use("/uploads", express.static(env.storageLocalPath, { dotfiles: "deny", maxAge: "1h" }));
 
 app.get("/health", (_req, res) => res.json({ ok: true, service: "vitalink-api" }));
 
 const api = express.Router();
+api.use(rateLimit({ keyPrefix: "api", windowMs: 5 * 60 * 1000, max: 600 }));
 api.use("/auth", authRouter);
 api.use("/dashboard", dashboardRouter);
 api.use("/submissions", submissionsRouter);
@@ -40,4 +51,5 @@ api.use("/notifications", notificationsRouter);
 api.use("/settings", settingsRouter);
 
 app.use("/api/v1", api);
+app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);

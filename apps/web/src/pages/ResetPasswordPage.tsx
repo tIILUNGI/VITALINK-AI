@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
       </div>
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-5xl flex-col px-5 py-6 sm:px-8">
         <header className="flex items-center justify-between">
-          <Link to="/" aria-label="VITALINK AI"><BrandLogo dark /></Link>
+          <Link to="/"><BrandLogo dark /></Link>
           <div className="flex items-center gap-3">
             <LanguageToggle dark />
             <Link to="/login" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-[12px] text-white/70 transition hover:bg-white/[0.1] hover:text-white">
@@ -63,10 +63,10 @@ export default function ResetPasswordPage() {
               </div>
             ) : (
               <form onSubmit={submit} className="mt-7 space-y-4">
-                <div><label className="vl-label">{t("register.password")}</label><input type="password" autoComplete="new-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} /></div>
-                <div><label className="vl-label">{t("register.confirm")}</label><input type="password" autoComplete="new-password" className="vl-input" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={8} /></div>
-                {error && <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{error}</div>}
-                <button disabled={loading} className="vl-btn-primary w-full">{loading ? t("reset.loading") : t("reset.submit")}</button>
+                <div><label htmlFor="reset-password" className="vl-label">{t("register.password")}</label><input id="reset-password" name="password" type="password" autoComplete="new-password" className="vl-input" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} /></div>
+                <div><label htmlFor="reset-confirm" className="vl-label">{t("register.confirm")}</label><input id="reset-confirm" name="confirmPassword" type="password" autoComplete="new-password" className="vl-input" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={8} /></div>
+                {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{error}</div>}
+                <button type="submit" disabled={loading} className="vl-btn-primary w-full disabled:opacity-60">{loading ? t("reset.loading") : t("reset.submit")}</button>
                 <Link to="/login" className="block text-center text-[12px] text-[#111318]/50 hover:text-[#111318]">{t("forgot.back")}</Link>
               </form>
             )}

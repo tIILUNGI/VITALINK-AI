@@ -112,10 +112,10 @@ export default function DashboardPage() {
           <div className="vl-card-header"><h2 className="font-medium text-[#111318]">{t("dash.chart.severity")}</h2></div>
           <div className="p-5 h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
+              <PieChart role="img" aria-label={t("dash.chart.severity")}>
                 <Pie data={bySeverity} dataKey="value" nameKey="name" innerRadius={65} outerRadius={92} paddingAngle={2} stroke="none"
                   onClick={(d:any)=>setFocus(focus===d.name?null:d.name)}>
-                  {bySeverity.map((e,i)=><Cell key={e.name} fill={SEV_COLORS[e.name] || FALLBACK[i%FALLBACK.length]} opacity={!focus||focus===e.name?1:0.3} />)}
+                  {bySeverity.map((e,i)=><Cell key={e.name} aria-label={`${e.name}: ${e.value}`} fill={SEV_COLORS[e.name] || FALLBACK[i%FALLBACK.length]} opacity={!focus||focus===e.name?1:0.3} />)}
                 </Pie>
                 <Tooltip contentStyle={tooltipStyle} />
                 <Legend verticalAlign="bottom" iconType="circle" iconSize={8} formatter={(v)=> <span style={{color:"rgba(17,19,24,.6)",fontSize:12}}>{v}</span>} />
@@ -145,7 +145,7 @@ export default function DashboardPage() {
 
         <div className="vl-card">
           <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.approvals")}</h2><Link to="/app/actions" className="text-[11px] text-[#1d6bff] hover:underline flex items-center gap-1">{t("common.open")} <ArrowRight size={12}/></Link></div>
-          <div className="divide-y divide-[#111318]/10 max-h-72 overflow-auto">
+          <div role="region" aria-label={t("queue.approvals")} tabIndex={0} className="divide-y divide-[#111318]/10 max-h-72 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6bff]">
             {pendingActions.length === 0 && <div className="p-5 text-sm text-[#111318]/45">{t("queue.emptyApprovals")}</div>}
             {pendingActions.slice(0,6).map((a:any)=>(
               <div key={a.id} className="p-4 flex items-center justify-between gap-4">
@@ -159,7 +159,7 @@ export default function DashboardPage() {
 
       <div className="vl-card">
         <div className="vl-card-header flex items-center justify-between"><h2 className="font-medium text-[#111318]">{t("queue.triage")}</h2><Link to="/app/submissions" className="text-[11px] text-[#1d6bff] hover:underline">{t("common.open")}</Link></div>
-        <div className="overflow-auto">
+        <div role="region" aria-label={t("queue.triage")} tabIndex={0} className="overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6bff]">
           <table className="vl-table"><thead><tr><th className="vl-th">{t("dash.table.submission")}</th><th className="vl-th">{t("dash.table.type")}</th><th className="vl-th">{t("dash.table.status")}</th><th className="vl-th">{t("dash.table.created")}</th></tr></thead>
             <tbody>
               {queue.map((s:any)=>(<tr key={s.id} className="transition hover:bg-[#f7f6f1]"><td className="vl-td"><div className="font-medium text-[#111318]">{s.title||s.id.slice(0,8)}</div><div className="text-xs text-[#111318]/45 truncate max-w-[420px]">{s.content}</div></td><td className="vl-td text-xs">{s.type}</td><td className="vl-td"><span className="text-[10px] px-2 py-1 rounded-full bg-amber-50 text-amber-700 font-medium">{s.status}</span></td><td className="vl-td text-xs text-[#111318]/45">{new Date(s.createdAt).toLocaleString()}</td></tr>))}

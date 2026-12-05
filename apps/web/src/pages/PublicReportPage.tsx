@@ -79,7 +79,7 @@ export default function PublicReportPage() {
     <div className="min-h-screen bg-[#f4f2ec]">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05070d]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link to="/" aria-label="VITALINK AI"><BrandLogo dark /></Link>
+          <Link to="/"><BrandLogo dark /></Link>
           <div className="flex items-center gap-2.5 sm:gap-3">
             <span className="hidden lg:flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.22em] text-white/35">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
@@ -162,7 +162,7 @@ export default function PublicReportPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 p-5 sm:grid-cols-3 md:grid-cols-5">
                   {typeOptions.map(({ id, icon: Icon, label }) => (
-                    <button key={id} type="button" onClick={() => setType(id)} className={`flex flex-col items-center justify-center gap-2 rounded-xl border px-3 py-4 text-[11px] font-medium transition ${type === id ? "border-[#05070d] bg-[#05070d] text-white shadow-[0_16px_30px_-18px_rgba(5,7,13,0.9)]" : "border-transparent bg-[#f7f6f1] text-[#111318]/60 hover:border-[#111318]/15 hover:bg-white hover:text-[#111318]"}`}>
+                    <button key={id} type="button" onClick={() => setType(id)} aria-pressed={type === id} className={`flex flex-col items-center justify-center gap-2 rounded-xl border px-3 py-4 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6bff] ${type === id ? "border-[#05070d] bg-[#05070d] text-white shadow-[0_16px_30px_-18px_rgba(5,7,13,0.9)]" : "border-transparent bg-[#f7f6f1] text-[#111318]/60 hover:border-[#111318]/15 hover:bg-white hover:text-[#111318]"}`}>
                       <Icon size={17} /><span className="text-center leading-tight">{label}</span>
                     </button>
                   ))}
@@ -173,16 +173,16 @@ export default function PublicReportPage() {
                 <div className="vl-card-header"><h2 className="text-[13px] font-medium text-[#111318]">{t("report.details.title")}</h2></div>
                 <div className="space-y-4 p-5">
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div><label className="vl-label">{t("report.name")}</label><input className="vl-input" value={name} onChange={e => setName(e.target.value)} /></div>
-                    <div><label className="vl-label">{t("report.contact")}</label><input className="vl-input" value={contact} onChange={e => setContact(e.target.value)} /></div>
+                    <div><label htmlFor="report-name" className="vl-label">{t("report.name")}</label><input id="report-name" name="name" autoComplete="name" className="vl-input" value={name} onChange={e => setName(e.target.value)} /></div>
+                    <div><label htmlFor="report-contact" className="vl-label">{t("report.contact")}</label><input id="report-contact" name="contact" autoComplete="email" className="vl-input" value={contact} onChange={e => setContact(e.target.value)} /></div>
                   </div>
-                  <div><label className="vl-label">{t("report.titleField")}</label><input className="vl-input" value={title} onChange={e => setTitle(e.target.value)} /></div>
+                  <div><label htmlFor="report-title" className="vl-label">{t("report.titleField")}</label><input id="report-title" name="title" className="vl-input" value={title} onChange={e => setTitle(e.target.value)} /></div>
 
                   {showAudio && <div className="rounded-xl border border-[#111318]/10 bg-[#f7f6f1] p-4"><AudioRecorder label="Áudio / Audio" onAudio={setAudioFile} /></div>}
-                  {showImage && <div><label className="vl-label">Imagem / Image</label><div className="rounded-xl border border-dashed border-[#111318]/20 bg-[#f7f6f1] p-4"><input type="file" accept="image/*" multiple className="w-full text-[12px] text-[#111318]/55 file:mr-3 file:rounded-full file:border-0 file:bg-[#111318] file:px-3 file:py-1.5 file:text-[11px] file:font-medium file:text-white" onChange={onFiles} />{files.length>0 && <div className="mt-3 grid grid-cols-3 gap-2">{files.map((f,i)=>f.type.startsWith("image/")?<img key={i} src={URL.createObjectURL(f)} alt={f.name} className="h-24 w-full rounded-lg border border-[#111318]/10 object-cover"/>:<div key={i} className="rounded-lg border border-[#111318]/10 bg-white p-2 text-[11px] text-[#111318]/60">{f.name}</div>)}</div>}</div></div>}
-                  {showDoc && <div><label className="vl-label">Documento / Document</label><div className="rounded-xl border border-dashed border-[#111318]/20 bg-[#f7f6f1] p-4"><input type="file" accept=".pdf,.doc,.docx,.txt,image/*" multiple className="w-full text-[12px] text-[#111318]/55 file:mr-3 file:rounded-full file:border-0 file:bg-[#111318] file:px-3 file:py-1.5 file:text-[11px] file:font-medium file:text-white" onChange={onFiles} />{files.length>0 && <ul className="mt-2 ml-5 list-disc text-[11px] text-[#111318]/55">{files.map((f,i)=><li key={i}>{f.name}</li>)}</ul>}</div></div>}
+                  {showImage && <div><label htmlFor="report-images" className="vl-label">Imagem / Image</label><div className="rounded-xl border border-dashed border-[#111318]/20 bg-[#f7f6f1] p-4"><input id="report-images" name="images" type="file" accept="image/*" multiple aria-label="Imagem / Image" className="w-full text-[12px] text-[#111318]/55 file:mr-3 file:rounded-full file:border-0 file:bg-[#111318] file:px-3 file:py-1.5 file:text-[11px] file:font-medium file:text-white" onChange={onFiles} />{files.length>0 && <div className="mt-3 grid grid-cols-3 gap-2">{files.map((f,i)=>f.type.startsWith("image/")?<img key={i} src={URL.createObjectURL(f)} alt={f.name} className="h-24 w-full rounded-lg border border-[#111318]/10 object-cover"/>:<div key={i} className="rounded-lg border border-[#111318]/10 bg-white p-2 text-[11px] text-[#111318]/60">{f.name}</div>)}</div>}</div></div>}
+                  {showDoc && <div><label htmlFor="report-documents" className="vl-label">Documento / Document</label><div className="rounded-xl border border-dashed border-[#111318]/20 bg-[#f7f6f1] p-4"><input id="report-documents" name="documents" type="file" accept=".pdf,.txt,image/*" multiple aria-label="Documento / Document" className="w-full text-[12px] text-[#111318]/55 file:mr-3 file:rounded-full file:border-0 file:bg-[#111318] file:px-3 file:py-1.5 file:text-[11px] file:font-medium file:text-white" onChange={onFiles} />{files.length>0 && <ul className="mt-2 ml-5 list-disc text-[11px] text-[#111318]/55">{files.map((f,i)=><li key={i}>{f.name}</li>)}</ul>}</div></div>}
 
-                  <div><label className="vl-label">{t("report.content")}</label><textarea className="vl-input min-h-[150px]" value={content} onChange={e => setContent(e.target.value)} placeholder={t("report.content.ph")} required={type !== "VOICE" && type !== "IMAGE"} /></div>
+                  <div><label htmlFor="report-content" className="vl-label">{t("report.content")}</label><textarea id="report-content" name="content" className="vl-input min-h-[150px]" value={content} onChange={e => setContent(e.target.value)} placeholder={t("report.content.ph")} required={type !== "VOICE" && type !== "IMAGE"} /></div>
                 </div>
               </div>
 
@@ -209,8 +209,8 @@ export default function PublicReportPage() {
                   <div className="flex gap-2"><Lock size={13} className="mt-0.5 shrink-0 text-[#5ea2ff]" /> {t("report.dataNote")}</div>
                   <div className="flex gap-2"><Clock size={13} className="mt-0.5 shrink-0 text-[#5ea2ff]" /> {t("report.sendDirect")}</div>
                 </div>
-                {error && <div className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2 text-[12px] text-red-300">{error}</div>}
-                <button disabled={loading} className="vl-btn-primary mt-5 w-full"><Send size={15} className="mr-2" />{loading ? t("report.sending") : t("report.submit")}</button>
+                {error && <div role="alert" className="mt-4 rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2 text-[12px] text-red-300">{error}</div>}
+                <button type="submit" disabled={loading} className="vl-btn-primary mt-5 w-full disabled:opacity-60"><Send size={15} className="mr-2" />{loading ? t("report.sending") : t("report.submit")}</button>
               </div>
             </div>
           </form>

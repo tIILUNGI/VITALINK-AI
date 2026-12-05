@@ -603,7 +603,7 @@ export default function LandingPage() {
         <Ribbons id="hero" />
         <header className="absolute inset-x-0 top-0 z-50">
           <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-6">
-            <Link to="/" aria-label="VITALINK AI"><Logo dark /></Link>
+            <Link to="/"><Logo dark /></Link>
             <nav className="hidden items-center gap-8 text-[13px] text-white/60 lg:flex">
               {c.nav.map(n => (
                 <a key={n.href} href={n.href} className="transition hover:text-white">{n.label}</a>

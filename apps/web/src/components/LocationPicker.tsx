@@ -28,17 +28,17 @@ export default function LocationPicker({ lat, lng, label, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="h-64 rounded-xl overflow-hidden border border-[#111318]/10">
-        <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }}>
+        <MapContainer center={center} zoom={13} style={{ height: "100%", width: "100%" }} aria-label={t("location.map")}>
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
           <ClickHandler onPick={pick} />
           {hasPoint && <Marker position={[Number(lat), Number(lng)]} />}
         </MapContainer>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div><label className="vl-label">{t("intake.lat")}</label><input className="vl-input" value={lat || ""} onChange={e => onChange({ lat: e.target.value, lng: lng || "", label: localLabel })} /></div>
-        <div><label className="vl-label">{t("intake.lng")}</label><input className="vl-input" value={lng || ""} onChange={e => onChange({ lat: lat || "", lng: e.target.value, label: localLabel })} /></div>
+        <div><label htmlFor="location-lat" className="vl-label">{t("intake.lat")}</label><input id="location-lat" name="latitude" inputMode="decimal" className="vl-input" value={lat || ""} onChange={e => onChange({ lat: e.target.value, lng: lng || "", label: localLabel })} /></div>
+        <div><label htmlFor="location-lng" className="vl-label">{t("intake.lng")}</label><input id="location-lng" name="longitude" inputMode="decimal" className="vl-input" value={lng || ""} onChange={e => onChange({ lat: lat || "", lng: e.target.value, label: localLabel })} /></div>
       </div>
-      <div><label className="vl-label">{t("location.label")}</label><input className="vl-input" value={localLabel} onChange={e => { setLocalLabel(e.target.value); onChange({ lat: lat || "", lng: lng || "", label: e.target.value }); }} /></div>
+      <div><label htmlFor="location-label" className="vl-label">{t("location.label")}</label><input id="location-label" name="locationLabel" className="vl-input" value={localLabel} onChange={e => { setLocalLabel(e.target.value); onChange({ lat: lat || "", lng: lng || "", label: e.target.value }); }} /></div>
       <p className="text-xs text-[#111318]/45">{t("location.pick")}</p>
     </div>
   );

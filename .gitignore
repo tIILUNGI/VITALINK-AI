@@ -11,3 +11,7 @@ apps/api/uploads
 *.tsbuildinfo
 .vscode
 .idea
+
+# Large media artifacts are distributed as GitHub release assets
+docs/media/*.mp4
+*.mp4

@@ -4,11 +4,18 @@ import path from "path";
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 dotenv.config({ path: path.resolve(process.cwd(), "../../.env"), override: false });
 
+const nodeEnv = process.env.NODE_ENV || "development";
+const jwtSecret = process.env.JWT_SECRET || "dev-secret-change-me";
+
+if (nodeEnv === "production" && (jwtSecret.length < 32 || jwtSecret === "dev-secret-change-me")) {
+  throw new Error("JWT_SECRET must be set to a random value of at least 32 characters in production");
+}
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV || "development",
+  nodeEnv,
   port: Number(process.env.API_PORT || 4000),
   webOrigin: process.env.WEB_ORIGIN || "http://localhost:5173",
-  jwtSecret: process.env.JWT_SECRET || "dev-secret-change-me",
+  jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "8h",
   databaseUrl: process.env.DATABASE_URL || "",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
